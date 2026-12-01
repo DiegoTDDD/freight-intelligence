@@ -4,4 +4,4 @@
 - [x] T2 Promote snapshot and forecasts
 - [x] T3 Evidence docs/evidence/anac_source_review_20261201.json
 - [x] T4 Tests, docs, generated evidence, screenshot
-- [ ] T5 CI green
+- [x] T5 CI green, dashboard deployed (474,656,697 kg live), next audit "unchanged"
