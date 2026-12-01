@@ -4,4 +4,4 @@
 - [x] T2 Report fields
 - [x] T3 Tests (retry succeeds, retries exhausted, wrong source not retried)
 - [x] T4 docs/source_refresh.md
-- [ ] T5 Audit workflow green
+- [x] T5 Audit workflow green (46657512733)
