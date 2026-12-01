@@ -88,7 +88,8 @@ def test_invalid_transfers_fail_with_report_and_without_partial_or_candidate(tmp
         clock = lambda: next(calls)
     output = tmp_path / "audit"
     with pytest.raises((ValueError, TimeoutError)):
-        audit(output, opener=opener_for(response), max_bytes=limit, clock=clock, deadline_seconds=300)
+        audit(output, opener=opener_for(response), max_bytes=limit, clock=clock, deadline_seconds=300,
+              attempts=1)
     report = json.loads((output / "report.json").read_text())
     assert report["status"] == "validation_failed" and report["failure_type"]
     assert list(output.iterdir()) == [output / "report.json"]
@@ -121,3 +122,49 @@ def test_invalid_transfer_budgets_never_start_a_download(tmp_path):
             download_source(tmp_path / "partial", max_bytes=size, deadline_seconds=seconds,
                             opener=lambda *args, **kwargs: pytest.fail("network"))
     assert not (tmp_path / "partial").exists()
+
+
+def test_a_truncated_transfer_is_retried_and_the_report_says_so(tmp_path):
+    baseline = tmp_path / "air"
+    shutil.copytree(DEFAULT_ROOT, baseline)
+    path = baseline / "provenance.json"
+    metadata = json.loads(path.read_bytes())
+    metadata["source_sha256"] = hashlib.sha256(RAW).hexdigest()
+    path.write_text(json.dumps(metadata))
+    responses = iter([Response(RAW[:-5], declared=len(RAW)), Response(RAW, declared=len(RAW))])
+    pauses = []
+
+    def opener(request, timeout):
+        return next(responses)
+
+    report = audit(tmp_path / "audit", baseline=baseline, opener=opener, sleep=pauses.append)
+    assert report["status"] == "unchanged" and report["download_attempts"] == 2
+    assert len(pauses) == 1
+
+
+def test_retries_stop_after_the_last_attempt(tmp_path):
+    opened = []
+
+    def opener(request, timeout):
+        opened.append(1)
+        return Response(RAW[:-5], declared=len(RAW))
+
+    with pytest.raises(ValueError, match="truncated"):
+        audit(tmp_path / "audit", opener=opener, attempts=3, sleep=lambda _: None)
+    assert len(opened) == 3
+    assert list((tmp_path / "audit").iterdir()) == [tmp_path / "audit" / "report.json"]
+
+
+@pytest.mark.parametrize("defect", ["redirect", "html"])
+def test_a_wrong_source_is_not_retried(tmp_path, defect):
+    opened = []
+
+    def opener(request, timeout):
+        opened.append(1)
+        if defect == "redirect":
+            return Response(RAW, url="https://example.com/source.csv")
+        return Response(b"<html>error</html>")
+
+    with pytest.raises(ValueError):
+        audit(tmp_path / "audit", opener=opener, sleep=lambda _: pytest.fail("retried"))
+    assert len(opened) == 1

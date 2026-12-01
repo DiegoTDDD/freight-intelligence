@@ -3,10 +3,12 @@
 import argparse
 import csv
 import hashlib
+import http.client
 import io
 import json
 import math
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -20,6 +22,17 @@ MAX_BYTES = 450 * 1024**2
 CHUNK_BYTES = 1024**2
 PREFIX_BYTES = 64 * 1024
 DEADLINE_SECONDS = 900
+# The ANAC server sometimes closes the connection mid-transfer (2026-11-30: fewer bytes than its
+# Content-Length). Such a transfer is retried; a wrong redirect, size or header is not.
+ATTEMPTS = 3
+RETRY_PAUSE_SECONDS = 60
+
+
+class TruncatedSourceError(ValueError):
+    """The transfer ended before the declared length: a network fault, worth retrying."""
+
+
+TRANSIENT = (TruncatedSourceError, urllib.error.URLError, ConnectionError, http.client.IncompleteRead)
 
 
 def validate_header(prefix):
@@ -77,7 +90,7 @@ def download_source(path, *, opener=urllib.request.urlopen, clock=time.monotonic
                         prefix.extend(chunk[:PREFIX_BYTES - len(prefix)])
                     output.write(chunk)
             if not total or (declared is not None and total != declared):
-                raise ValueError("Empty or truncated ANAC source")
+                raise TruncatedSourceError("Empty or truncated ANAC source")
             updated = validate_header(bytes(prefix))
             return {"sha256": checksum.hexdigest(), "bytes": total, "source_update_line": updated}
     except Exception:
@@ -86,8 +99,21 @@ def download_source(path, *, opener=urllib.request.urlopen, clock=time.monotonic
         raise
 
 
+def download_with_retries(path, *, attempts=ATTEMPTS, pause=RETRY_PAUSE_SECONDS, sleep=time.sleep,
+                          **kwargs):
+    """download_source, retried only after a transient network fault; returns (result, tries)."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return download_source(path, **kwargs), attempt
+        except TRANSIENT:
+            if attempt == attempts:
+                raise
+            sleep(pause)
+
+
 def audit(output, *, baseline=DEFAULT_ROOT, opener=urllib.request.urlopen,
-          clock=time.monotonic, max_bytes=MAX_BYTES, deadline_seconds=DEADLINE_SECONDS):
+          clock=time.monotonic, max_bytes=MAX_BYTES, deadline_seconds=DEADLINE_SECONDS,
+          attempts=ATTEMPTS, sleep=time.sleep):
     output = Path(output).resolve()
     protected = (ROOT / "deployment").resolve()
     if output == protected or protected in output.parents:
@@ -98,14 +124,17 @@ def audit(output, *, baseline=DEFAULT_ROOT, opener=urllib.request.urlopen,
               "automatic_promotion": False, "full_data_rows_validated": False,
               "limits": {"max_bytes": max_bytes, "chunk_bytes": CHUNK_BYTES,
                          "header_prefix_bytes": PREFIX_BYTES, "socket_timeout_seconds": 30,
-                         "elapsed_budget_seconds_checked_between_chunks": deadline_seconds}}
+                         "elapsed_budget_seconds_checked_between_chunks": deadline_seconds,
+                         "attempts_after_transient_network_faults": attempts}}
     try:
         tables, metadata, _ = load_air(baseline)
         if metadata["source"] != SOURCE:
             raise ValueError("ANAC baseline source differs from fixed official endpoint")
         partial = output / "source.csv.part"
-        fetched = download_source(partial, opener=opener, clock=clock, max_bytes=max_bytes,
-                                  deadline_seconds=deadline_seconds)
+        fetched, tries = download_with_retries(
+            partial, attempts=attempts, sleep=sleep, opener=opener, clock=clock,
+            max_bytes=max_bytes, deadline_seconds=deadline_seconds)
+        report["download_attempts"] = tries
         changed = fetched["sha256"] != metadata["source_sha256"]
         report.update(status="source_changed_requires_review" if changed else "unchanged",
                       source_url=SOURCE, reviewed_sha256=metadata["source_sha256"], fetched=fetched,

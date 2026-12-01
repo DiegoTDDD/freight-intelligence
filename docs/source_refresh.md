@@ -95,6 +95,12 @@ socket timeout before the next check). Unexpected redirects, invalid/truncated
 lengths, missing/duplicate source columns, invalid update dates and malformed
 header responses fail with a retained report. Partial files are removed.
 
+A transfer that ends early (fewer bytes than the declared length) or drops the
+connection is a network fault, not a source change: it is retried up to three
+times, 60 seconds apart, and the report records `download_attempts`. Added after
+the scheduled run of 2026-11-30 failed on a transfer ANAC cut short. A redirect,
+an oversized response or a changed header is never retried.
+
 The detector compares SHA-256 with the reviewed source. Matching bytes produce
 `unchanged` and remove the downloaded temporary file. Changed bytes are retained
 as `unreviewed-source.csv`, with before/after hashes and the source update line.
