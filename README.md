@@ -36,7 +36,7 @@ static results page are on GitHub and do not depend on the servers.
 | Workspace | What it does |
 |---|---|
 | Freight analytics (US) | Annual KPIs, CAGR over irregular years, commodity mix, domestic modes, corridor concentration and leading corridors from FAF5 scenarios |
-| Brazilian freight | Rail (ANTT, 2006-2025), road (28 observed months and 2025 state pairs), port handling and cabotage (ANTAQ), inland waterways, air cargo (ANAC, 55,559 monthly airport pairs) and gas pipelines (ANP), plus a 145-indicator five-mode atlas with units and sources kept separate |
+| Brazilian freight | Rail (ANTT, 2006-2025), road (28 observed months and 2025 state pairs), port handling and cabotage (ANTAQ), inland waterways, air cargo (ANAC, 55,398 monthly airport pairs) and gas pipelines (ANP), plus a 145-indicator five-mode atlas with units and sources kept separate |
 | Forecast evaluation | Persistence, linear and CAGR baselines with expanding-window validation and a reserved test period for rail, air, port handling and Transpetro oil movements |
 | Scenario planner | Minimum-cost allocation with capacities, supply and demand balance, transshipment and infeasibility detection; editable networks, JSON import and downloads |
 | Truck routing | Valhalla truck routes that respect height, width, weight, axles and hazardous cargo, next to an OSRM car reference; map, turn-by-turn and GeoJSON |
@@ -87,9 +87,9 @@ Every workspace of the dashboard, captured from the application running on the v
 
 ![Inland cargo, 2025: 117 source categories; unavailable quantities stay unavailable](docs/images/inland-cargo-en.jpg)
 
-**Air cargo:** ANAC 2025 domestic monthly paid cargo with missing fields disclosed.
+**Air cargo:** ANAC 2025 domestic monthly paid cargo, revised by ANAC on 2026-11-30, with missing source fields counted (none left after the revision).
 
-![Air cargo: ANAC 2025 domestic monthly paid cargo with missing fields disclosed](docs/images/air-en.jpg)
+![Air cargo: ANAC 2025 domestic monthly paid cargo, revised edition, missing source fields counted](docs/images/air-en.jpg)
 
 **Gas pipelines:** ANP delivery-point volumes by operator with missing daily cells counted.
 

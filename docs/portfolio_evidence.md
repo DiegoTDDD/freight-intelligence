@@ -14,8 +14,8 @@ Check for drift: `python scripts/build_portfolio_evidence.py --check`
 | --- | --- | --- |
 | Five-mode annual atlas | 145 | Separately scoped indicators; incompatible units are not summed |
 | ANAC monthly history | 624 | 2000–2025; domestic/international; Brazil-linked stages |
-| ANAC monthly airport pairs | 55559 | 2023–2025; reported stages, not unique consignments |
-| ANAC airport source codes | 1102 | Reference codes present in the selected pair population |
+| ANAC monthly airport pairs | 55398 | 2023–2025; reported stages, not unique consignments |
+| ANAC airport source codes | 1101 | Reference codes present in the selected pair population |
 | ANP gas operator/direction/month | 600 | 2021–2025; coverage changes; not unique national supply |
 | ANTAQ references and monthly rows | 55 | 43 annual/regional references plus twelve 2025 port-handling months |
 | ANTAQ original monthly port handling | 62 | January 2021–February 2026; five complete years and two partial-year months |
@@ -36,8 +36,8 @@ aggregates are versioned in [deployment](../deployment/), with manifests and has
 
 | Year | Nature | Paid cargo (kg) | Free cargo (kg) | Mail (kg) | Missing paid-cargo fields |
 | --- | --- | --- | --- | --- | --- |
-| 2025 | domestic | 431,833,387 | 8,024,379 | 34,353,463 | 88 |
-| 2025 | international | 872,045,868 | 3,363,366 | 9,776,955 | 32 |
+| 2025 | domestic | 474,656,697 | 7,346,256 | 34,353,463 | 0 |
+| 2025 | international | 877,817,143 | 3,286,885 | 9,776,955 | 32 |
 
 Paid cargo, free cargo and mail remain separate. Missing source fields are
 excluded from sums and counted, never invented as observed zero cargo. One
@@ -50,24 +50,24 @@ for the final test. The table includes every candidate, not only the selected on
 
 | Observed subtotal | Baseline | Selected on validation | Test WAPE |
 | --- | --- | --- | --- |
-| domestic_free_observed_subtotal | cagr | No | 35.66% |
-| domestic_free_observed_subtotal | linear | No | 11.85% |
-| domestic_free_observed_subtotal | persistence | Yes | 31.35% |
+| domestic_free_observed_subtotal | cagr | No | 33.68% |
+| domestic_free_observed_subtotal | linear | No | 15.30% |
+| domestic_free_observed_subtotal | persistence | Yes | 29.23% |
 | domestic_mail_observed_subtotal | cagr | Yes | 18.67% |
 | domestic_mail_observed_subtotal | linear | No | 24.38% |
 | domestic_mail_observed_subtotal | persistence | No | 21.31% |
-| domestic_paid_observed_subtotal | cagr | No | 12.50% |
-| domestic_paid_observed_subtotal | linear | Yes | 21.96% |
-| domestic_paid_observed_subtotal | persistence | No | 11.61% |
-| international_free_observed_subtotal | cagr | No | 19.52% |
-| international_free_observed_subtotal | linear | No | 6.94% |
-| international_free_observed_subtotal | persistence | Yes | 28.41% |
+| domestic_paid_observed_subtotal | cagr | No | 15.43% |
+| domestic_paid_observed_subtotal | linear | Yes | 24.58% |
+| domestic_paid_observed_subtotal | persistence | No | 14.57% |
+| international_free_observed_subtotal | cagr | No | 18.82% |
+| international_free_observed_subtotal | linear | No | 6.14% |
+| international_free_observed_subtotal | persistence | Yes | 27.78% |
 | international_mail_observed_subtotal | cagr | No | 32.67% |
 | international_mail_observed_subtotal | linear | No | 18.16% |
 | international_mail_observed_subtotal | persistence | Yes | 26.60% |
-| international_paid_observed_subtotal | cagr | No | 6.61% |
-| international_paid_observed_subtotal | linear | Yes | 7.32% |
-| international_paid_observed_subtotal | persistence | No | 3.79% |
+| international_paid_observed_subtotal | cagr | No | 6.37% |
+| international_paid_observed_subtotal | linear | Yes | 7.52% |
+| international_paid_observed_subtotal | persistence | No | 4.01% |
 
 The two paid-cargo validation-selected models have worse reserved-test errors than
 persistence. The four additional free-cargo/mail targets retain every competing score. This is a disclosed result, not a reason to select again on test

@@ -14,7 +14,7 @@ example and limitation in one place.
 | Brazilian road | 28 observed months, July 2024–October 2026, split by own-account flag; 775 paired 2025 state flows with independent margin reconciliation. Archived yearbook months and sixteen RGI pairs remain separate | [Road history](brazil_road_history.md), [state pairs](brazil_road_od.md), [archived regional flows](brazil_road.md) |
 | Brazilian water | 43 annual/regional references, 62 original port-handling months, 21 regional cabotage shares and 510 observed OD pairs; original exports preserved | [ANTAQ sources](brazil_water.md), [monthly history](brazil_water_history.md) |
 | Inland-waterway transport | 62 monthly totals and three navigation components, January 2021–February 2026; 117 source cargo categories in 2025, preserving eight unavailable quantities and 46 explicit zeros | [Original inland transport exports and coverage](brazil_inland.md) |
-| Brazilian air | 624 monthly aggregates, 2000–2025; 55,559 monthly airport pairs, 2023–2025; 1,102 source airport codes; paid/free/mail separated; six separately evaluated forecast targets | [ANAC preparation and limitations](brazil_air.md) |
+| Brazilian air | 624 monthly aggregates, 2000–2025; 55,398 monthly airport pairs, 2023–2025; 1,101 source airport codes; paid/free/mail separated; six separately evaluated forecast targets | [ANAC preparation and limitations](brazil_air.md) |
 | Brazilian port pairs | 510 observed cabotage links; all 98 origins and 71 destinations in the reviewed 2025 table, with original numeric tonnes and archived filters | [Port-pair data and original exports](brazil_water_ports.md) |
 | Brazilian pipelines | 600 gas operator/direction/month records, 2021–2025; signed volumes, duplicate policy and missing-cell point/date diagnostics | [ANP gas history and quality](brazil_gas_history.md) |
 | Five-mode atlas | 145 annual indicators with separate units, statistical populations, source links and provenance | [Indicator contracts](brazil_modes.md) |
@@ -105,7 +105,7 @@ The railway view includes observed history, monthly movements, commodities and r
 ## Results and engineering decisions
 
 - **Scale:** the full local run completed on 2026-11-12 with **2,503,352 Bronze** and **97,630,728 Silver** rows. Domestic mode analytics use the source's `dms_mode` field. The large raw/Silver layers are not committed to Git.
-- **Observed-history forecasting:** ANTT railway evaluation reserves 2023–2025, with validation-selected test WAPE of **4.75% TU / 1.61% TKU**. ANAC paid-cargo selected-model WAPE is **21.96% domestic / 7.32% international**, and both selected models lose to persistence on the reserved test. Four additional free-cargo/mail targets are evaluated separately, with every competing score disclosed. All candidates are shown in the [static report](portfolio_evidence.md); no reselection on test results or accuracy guarantee is claimed.
+- **Observed-history forecasting:** ANTT railway evaluation reserves 2023–2025, with validation-selected test WAPE of **4.75% TU / 1.61% TKU**. ANAC paid-cargo selected-model WAPE is **24.58% domestic / 7.52% international** (after ANAC revised 2025 on 2026-11-30), and both selected models lose to persistence on the reserved test. Four additional free-cargo/mail targets are evaluated separately, with every competing score disclosed. All candidates are shown in the [static report](portfolio_evidence.md); no reselection on test results or accuracy guarantee is claimed.
 - **Source quality:** 33 blank gas cells in 2025 are traced to points/dates and remain missing. Road monthly labels reconcile to **1,368,699,651 tonnes**, while the separate regional denominator retains its own unresolved source scope. Water monthly displayed values sum to **1,402,731,832 tonnes**, one tonne below that panel edition's annual headline; no month receives an invented adjustment.
 - **Hosting memory:** after a real 512 MiB memory incident, corridor loading was bounded before collection and solver imports deferred. The 2026-11-18 CI revision passed a six-session/18-render check with **249.5 MiB sampled peak** and no OOM events. This is measured test behavior, not an unlimited-concurrency claim. [Incident and correction](memory_incident.md).
 - **Validation:** revision [`2e3b383`](https://github.com/DiegoTDDD/freight-intelligence/commit/2e3b383cb7b669524aea3bdc2c4126daa935606f) passed all five [CI checks](https://github.com/DiegoTDDD/freight-intelligence/actions/runs/44393092735), including **387 lightweight tests on Windows and Linux**, API containers and the hosted image. Local real-data tests add coverage where the large dataset exists. Test counts are dated evidence, not a promise that every future revision has the same count.
@@ -120,8 +120,8 @@ in kg (2010–2025), validation through 2022 and a reserved 2023–2025 test.
 
 | Added target | Validation-selected baseline | Reserved-test WAPE |
 | --- | --- | --- |
-| Domestic free cargo | Persistence | 31.35% |
-| International free cargo | Persistence | 28.41% |
+| Domestic free cargo | Persistence | 29.23% |
+| International free cargo | Persistence | 27.78% |
 | Domestic mail | CAGR | 18.67% |
 | International mail | Persistence | 26.60% |
 

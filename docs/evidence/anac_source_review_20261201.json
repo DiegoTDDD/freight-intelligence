@@ -1,0 +1,128 @@
+{
+ "reviewed_on": "2026-12-01",
+ "method": "The scheduled audit quarantined a changed ANAC edition. It was rebuilt with scripts/prepare_brazil_air.py (unchanged code) and every output table compared with the published snapshot.",
+ "audit_run": "https://github.com/DiegoTDDD/freight-intelligence/actions/runs/46657512733",
+ "audit_report": {
+  "checked_at": "2026-12-01T13:39:06.183230+00:00",
+  "status": "source_changed_requires_review",
+  "publication": "No served snapshot or deployed service is changed by this audit",
+  "automatic_promotion": false,
+  "full_data_rows_validated": false,
+  "limits": {
+   "max_bytes": 471859200,
+   "chunk_bytes": 1048576,
+   "header_prefix_bytes": 65536,
+   "socket_timeout_seconds": 30,
+   "elapsed_budget_seconds_checked_between_chunks": 900,
+   "attempts_after_transient_network_faults": 3
+  },
+  "download_attempts": 2,
+  "source_url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Dados%20Estat%C3%ADsticos%20do%20Transporte%20A%C3%A9reo/Dados_Estatisticos.csv",
+  "reviewed_sha256": "d8b5e856ce56a355727132e8e0868766c8f16d539d817cb240f20390c7bf7730",
+  "fetched": {
+   "sha256": "0ddb642fdf5a339500e9632561093a2c534432caca22a65c4726051b8103ae91",
+   "bytes": 362154443,
+   "source_update_line": "Atualizado em: 2026-11-30"
+  },
+  "header_validated": true,
+  "reviewed_end_year": 2025,
+  "reviewed_pair_start_year": 2023,
+  "reviewed_rows": {
+   "monthly": 624,
+   "pairs": 55559,
+   "annual": 52,
+   "airports": 1102
+  },
+  "candidate": "unreviewed-source.csv; header checked, row values not approved or promoted"
+ },
+ "previous_source": {
+  "sha256": "d8b5e856ce56a355727132e8e0868766c8f16d539d817cb240f20390c7bf7730",
+  "update_line": [
+   "Atualizado em: 2026-11-20"
+  ],
+  "counts": {
+   "raw_rows": 1102983,
+   "excluded_no_brazil_endpoint_rows": 58525,
+   "selected_rows": 1015280,
+   "excluded_future_or_partial_year_rows": 29178
+  }
+ },
+ "new_source": {
+  "sha256": "0ddb642fdf5a339500e9632561093a2c534432caca22a65c4726051b8103ae91",
+  "update_line": [
+   "Atualizado em: 2026-11-30"
+  ],
+  "counts": {
+   "raw_rows": 1106138,
+   "excluded_no_brazil_endpoint_rows": 58513,
+   "selected_rows": 1015216,
+   "excluded_future_or_partial_year_rows": 32409
+  }
+ },
+ "unchanged": {
+  "years_2000_2024_monthly_and_annual": true,
+  "pairs_2023_2024": true
+ },
+ "revised_2025": {
+  "domestic": {
+   "paid_cargo_kg": [
+    431833387,
+    474656697
+   ],
+   "free_cargo_kg": [
+    8024379,
+    7346256
+   ],
+   "source_rows": [
+    23072,
+    23070
+   ],
+   "missing_paid_cargo_kg": [
+    88,
+    0
+   ],
+   "missing_free_cargo_kg": [
+    88,
+    0
+   ],
+   "missing_mail_kg": [
+    88,
+    0
+   ]
+  },
+  "international": {
+   "paid_cargo_kg": [
+    872045868,
+    877817143
+   ],
+   "free_cargo_kg": [
+    3363366,
+    3286885
+   ],
+   "source_rows": [
+    11792,
+    11730
+   ]
+  }
+ },
+ "revised_2025_months": 24,
+ "rows": {
+  "monthly": [
+   624,
+   624
+  ],
+  "annual": [
+   52,
+   52
+  ],
+  "pairs": [
+   55559,
+   55398
+  ],
+  "airports": [
+   1102,
+   1101
+  ]
+ },
+ "promotion_decision": "Promote: an official revision of the 2025 observations, not a pipeline fault. Same code, same model choices on validation; forecasts and reserved-test scores recomputed and published with the new values; every earlier year unchanged."
+}

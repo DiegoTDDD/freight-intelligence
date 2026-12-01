@@ -12,13 +12,22 @@ only source date/hash provenance was updated. All aggregate and forecast bytes
 remained unchanged during that source review. The subsequent forecast expansion
 below preserves aggregate bytes and the original paid-cargo results. [Source review evidence](evidence/anac_source_review_20261120.json)
 and [scheduled audit contract](source_refresh.md) document the distinction.
+
+**Revision of 2026-11-30.** The scheduled audit of 2026-12-01 found a new edition
+(`Atualizado em: 2026-11-30`, SHA-256 `0ddb642fdf5a339500e9632561093a2c534432caca22a65c4726051b8103ae91`).
+Rebuilt with the same code, every 2000–2024 monthly and annual aggregate and every
+2023–2024 airport pair is byte-for-byte identical. ANAC revised all twelve months of
+2025: domestic paid cargo rose from 431,833,387 to 474,656,697 kg (+9.9%) and its 88
+missing cargo fields were filled; international paid cargo rose from 872,045,868 to
+877,817,143 kg (+0.7%); 2025 airport pairs went from 18,151 to 17,990. The revision
+was promoted with its forecasts recomputed. [Revision review](evidence/anac_source_review_20261201.json).
 The 361 MB raw source is kept locally, outside the hosted image and repository.
 
 ## Published scope
 
 - 624 monthly aggregates and 52 annual aggregates: 2000–2025, domestic and international.
-- 55,559 monthly airport-pair aggregates: 2023–2025.
-- 1,102 airport reference codes/names, preserved as reported rather than inferred geocodes.
+- 55,398 monthly airport-pair aggregates: 2023–2025.
+- 1,101 airport reference codes/names, preserved as reported rather than inferred geocodes.
 - Paid cargo, free cargo and mail remain separate, in kilograms. Baggage is excluded.
 
 Only source records with at least one Brazilian endpoint are included. All reported
@@ -46,15 +55,16 @@ Only after scoring is each chosen model refit for 2026–2028 point forecasts.
 
 | Additional target | Validation-selected model | Reserved-test WAPE | Competing test results |
 | --- | --- | --- | --- |
-| Domestic free cargo | Persistence | 31.35% | Linear 11.85%; CAGR 35.66% |
-| International free cargo | Persistence | 28.41% | Linear 6.94%; CAGR 19.52% |
+| Domestic free cargo | Persistence | 29.23% | Linear 15.30%; CAGR 33.68% |
+| International free cargo | Persistence | 27.78% | Linear 6.14%; CAGR 18.82% |
 | Domestic mail | CAGR | 18.67% | Persistence 21.31%; linear 24.38% |
 | International mail | Persistence | 26.60% | Linear 18.16%; CAGR 32.67% |
 
 Three of the four selected models lose to another candidate on the final test.
 That result remains visible; test results never choose a replacement model.
-Previous paid-cargo results are exactly preserved: selected linear test WAPE
-21.96% domestically and 7.32% internationally, both worse than persistence.
+Paid cargo, after the 2025 revision: selected linear test WAPE 24.58% domestically
+and 7.52% internationally, both still worse than persistence (14.57% and 4.01%);
+before it, 21.96% and 7.32%. Validation still selects the same models.
 These are measured historical errors, not future guarantees. Point forecasts
 have no prediction intervals. See [every candidate score](portfolio_evidence.md)
 and [machine-readable evaluation evidence](evidence/anac_additional_forecasts_20261120.json).
@@ -111,7 +121,8 @@ Paid/free/mail kilograms and source-row counts each reconcile exactly to the
 independently built monthly aggregates for their nature. Domestic paid-stage
 cargo is 377,421,534 kg and international paid-stage cargo is 802,405,124 kg.
 
-All 36,860 earlier published 2024–2025 pair rows are preserved exactly. Monthly,
+All 36,860 earlier published 2024–2025 pair rows were preserved exactly by that
+addition; ANAC's later revision of 2025 is described at the top of this page. Monthly,
 annual, airport-reference and forecast files are unchanged. This closes X05 for
 one named additional population and period; it is not complete global/national
 shipment coverage or a promise of unspecified further sources.

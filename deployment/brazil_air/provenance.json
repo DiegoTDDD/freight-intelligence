@@ -2,15 +2,15 @@
   "schema_version": 1,
   "source": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Dados%20Estat%C3%ADsticos%20do%20Transporte%20A%C3%A9reo/Dados_Estatisticos.csv",
   "dictionary": "https://www.anac.gov.br/acesso-a-informacao/dados-abertos/areas-de-atuacao/voos-e-operacoes-aereas/dados-estatisticos-do-transporte-aereo/48-dados-estatisticos-do-transporte-aereo",
-  "source_sha256": "d8b5e856ce56a355727132e8e0868766c8f16d539d817cb240f20390c7bf7730",
+  "source_sha256": "0ddb642fdf5a339500e9632561093a2c534432caca22a65c4726051b8103ae91",
   "source_update_line": [
-    "Atualizado em: 2026-11-20"
+    "Atualizado em: 2026-11-30"
   ],
   "counts": {
-    "raw_rows": 1102983,
-    "excluded_no_brazil_endpoint_rows": 58525,
-    "selected_rows": 1015280,
-    "excluded_future_or_partial_year_rows": 29178
+    "raw_rows": 1106138,
+    "excluded_no_brazil_endpoint_rows": 58513,
+    "selected_rows": 1015216,
+    "excluded_future_or_partial_year_rows": 32409
   },
   "end_year": 2025,
   "pair_start_year": 2023,
@@ -27,31 +27,31 @@
     {
       "path": "monthly.parquet",
       "rows": 624,
-      "bytes": 14343,
-      "sha256": "b4feb34e7d28c0fa2a76f0c2f8b5afe4a2c6c237308ebd86c48d0baf367a548b"
+      "bytes": 14431,
+      "sha256": "fdce19fbc9daf7cef594f0fe467a78f46fab81dbc203b3deedaa9e8ca5c5561f"
     },
     {
       "path": "pairs.parquet",
-      "rows": 55559,
-      "bytes": 321587,
-      "sha256": "d607d08bb351f9653ef7d4a3e9a0ddc3bbdaf1ac1f9e0ebe187ebb8923cb4bfa"
+      "rows": 55398,
+      "bytes": 322828,
+      "sha256": "b66b818d6cd9138b204bb78f158156fb33d7403f7378cf6170368f24e01fcf28"
     },
     {
       "path": "annual.parquet",
       "rows": 52,
-      "bytes": 5720,
-      "sha256": "87528932460b37672e8cd3ddd6dfa4031951b80c8e2a3b7615e109b4605112ba"
+      "bytes": 5788,
+      "sha256": "210479e7cf2811f0f33830d312845d14d3add5a0d76ce18b7176bd39304e9125"
     },
     {
       "path": "airports.parquet",
-      "rows": 1102,
-      "bytes": 14380,
-      "sha256": "3a9cda12f410ad77abe610d3e516899f5b973a70b905c9dccf00707392462129"
+      "rows": 1101,
+      "bytes": 14445,
+      "sha256": "dfca4c1c24c08fb59826f048e773c9f8b5bb3ad9fcd0738eaecac396fe52499e"
     },
     {
       "path": "forecast.zip",
-      "bytes": 9667,
-      "sha256": "e0f50d56ed50894c7cbf191db2bd39a33901a626b3c80aad209346b2467f7999"
+      "bytes": 9134,
+      "sha256": "23d4ccbefa9db1a7f4e908dc08fe54d10f34c03a1b9f069887a17f650cdd8bf6"
     }
   ]
 }

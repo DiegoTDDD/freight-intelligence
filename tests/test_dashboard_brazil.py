@@ -256,7 +256,7 @@ def test_air_monthly_pairs_airports_and_reserved_forecast():
     app.selectbox(key="brazil_view").select("All five modes").run()
     app.selectbox(key="brazil_mode").select("air").run()
     assert not app.exception and not app.error
-    assert any(item.label == "Observed cargo subtotal (kg)" and item.value == "431,833,387" for item in app.metric)
+    assert any(item.label == "Observed cargo subtotal (kg)" and item.value == "474,656,697" for item in app.metric)
     for view in ("Airport pairs", "Airport totals", "Forecast evaluation"):
         app.selectbox(key="air_view").select(view).run()
         assert not app.exception and not app.error
