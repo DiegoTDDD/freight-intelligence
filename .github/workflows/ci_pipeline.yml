@@ -74,7 +74,7 @@ jobs:
     - name: Run tests
       # tests/test_faf5.py validates the full local FAF5 dataset (~100M rows),
       # which is not stored in the repository. Run lightweight tests with temporary fixtures.
-      run: python -m pytest tests --ignore=tests/test_faf5.py -q --junitxml=test-results.xml
+      run: python -m pytest tests --ignore=tests/test_faf5.py -q --junitxml=test-results.xml --cov --cov-report=term
 
     - name: Preserve test report
       if: always()

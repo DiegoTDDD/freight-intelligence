@@ -59,6 +59,14 @@ app = [
     "uvicorn[standard]>=0.32"
 ]
 
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "*/tests/*", ".github/*", "scripts/*", "dashboards/*"]
+
+[tool.coverage.report]
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.13"
 files = ["dashboards", "freight_intelligence", "scripts"]
