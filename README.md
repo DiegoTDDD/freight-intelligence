@@ -208,5 +208,5 @@ More commands, API examples and the recovery package are in the [project details
   against.
 
 Data from the US Freight Analysis Framework and Brazilian public sources (ANTT, ANTAQ, ANAC, ANP);
-each source, unit and download is documented in [docs](docs/). Design decisions are in
+each source, unit and download is documented in [docs](docs/README.md). Design decisions are in
 [docs/adr](docs/adr/). MIT licensed.

@@ -52,7 +52,7 @@ Unknown and special regimes are not treated as noncompliant just because a
 standard-profile threshold would be exceeded. Reference-window overlap is an
 observed timestamp quantity, not a legal night-work classification for those regimes.
 The dashboard shows a disabled-reference notice and keeps the observed work visible.
-Examples: `unknown_regime` and `special_regime`. [Portable special-regime result](examples/duty_regime_report.json).
+Examples: `unknown_regime` and `special_regime`. [Portable special-regime result](examples/duty_regime_report.json), produced from [this input](examples/duty_regime_input.json).
 
 ## Selected policy and source period
 
