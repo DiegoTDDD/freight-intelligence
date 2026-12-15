@@ -6,3 +6,4 @@
 - [x] T5 Ledger codes removed
 - [x] T6 MIT LICENSE
 - [x] T7 Ruff (DTZ011) clean; 712 tests pass; relative links checked
+- [x] T8 Remove the unused root render.yaml (a draft API blueprint; the live API uses deployment/render.public-api.yaml)
