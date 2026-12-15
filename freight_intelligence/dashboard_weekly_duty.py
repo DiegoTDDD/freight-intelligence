@@ -83,10 +83,10 @@ def render_weekly_duty(t):
     night = result["night_accounting"]
     with st.container(border=True):
         ui.subheader("Night-work accounting")
-        columns = st.columns(2)
-        with columns[0]:
+        pair = st.columns(2)
+        with pair[0]:
             ui.metric("Actual night work hours", f"{night['observed_night_work_minutes'] / 60:.2f}")
-        with columns[1]:
+        with pair[1]:
             equivalent = night["base_window_equivalent_work_minutes"]
             value = f"{equivalent['numerator'] / equivalent['denominator'] / 60:.2f}" if equivalent else t("Unavailable")
             ui.metric("Base-window equivalent work hours", value)
@@ -108,10 +108,10 @@ def render_weekly_duty(t):
         sensitivity = night["extension_sensitivity"]
         if sensitivity["candidate_work_minutes"]:
             ui.subheader("If night extension applies")
-            columns = st.columns(2)
-            with columns[0]:
+            pair = st.columns(2)
+            with pair[0]:
                 ui.metric("Observed continuation work (min)", sensitivity["candidate_work_minutes"])
-            with columns[1]:
+            with pair[1]:
                 conditional = sensitivity["conditional_equivalent_work_minutes"]
                 ui.metric("Conditional equivalent work hours", f"{conditional['numerator'] / conditional['denominator'] / 60:.2f}" if conditional else t("Unavailable"))
             ui.caption("Sensitivity scenario only: reduce observed continuation work from 05:00 to 22:00 in the same shift "
