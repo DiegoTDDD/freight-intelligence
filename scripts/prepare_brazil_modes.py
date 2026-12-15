@@ -12,6 +12,7 @@ import io
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -27,7 +28,7 @@ SOURCE = (
 )
 SOURCE_SHA256 = "5534dc1dd04112611514c67f2d5abf35f8bce4e49f5e66f91f86503b05c73f5b"
 ROAD_SOURCE = "https://www.gov.br/antt/pt-br/assuntos/cargas/dadostrc/anuario_trc_2025_antt.pdf"
-SERIES = [
+SERIES: list[tuple[str, str, str, int, str, list[float]]] = [
     ("road", "registered_trucks", "million_vehicles", 40,
      "Registered truck fleet (Senatran); stock, not transported cargo or active capacity",
      [2.6, 2.7, 2.9, 3.0, 3.2, 3.2, 3.3, 3.3, 3.4, 3.5, 3.6, 3.7, 3.9, 4.0, 4.1]),
@@ -53,7 +54,7 @@ def prepare(output, source_pdf=None, gas_dir=None):
     if (source_pdf is not None
             and hashlib.sha256(Path(source_pdf).read_bytes()).hexdigest() != SOURCE_SHA256):
         raise ValueError("Source PDF differs from the reviewed edition; review before updating")
-    rows = []
+    rows: list[dict[str, Any]] = []
     for mode, indicator, unit, page, scope, values in SERIES:
         if mode == "air":
             continue  # Replaced by the pinned ANAC stage aggregates below.

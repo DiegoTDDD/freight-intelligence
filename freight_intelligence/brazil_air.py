@@ -104,7 +104,7 @@ def load_air(root=DEFAULT_ROOT):
         observations = pl.read_csv(archive.read("observations.csv")).sort("metric_type", "year")
         dataset = report["metadata"]["provenance"]["dataset_id"]
         if dataset == "anac_paid_stage_subtotals_2010_2025":
-            measures = ("paid_cargo_kg",)  # Reviewed legacy report remains readable.
+            measures: tuple[str, ...] = ("paid_cargo_kg",)  # Reviewed legacy report remains readable.
         elif dataset == "anac_cargo_and_mail_stage_subtotals_2010_2025":
             measures = CARGO_FIELDS
         else:

@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -57,7 +58,8 @@ def solve_transport(scenario: dict):
     nodes, arcs = scenario.get("nodes"), scenario.get("arcs")
     if not isinstance(nodes, list) or not nodes or not isinstance(arcs, list) or not arcs:
         raise ValueError("Scenario requires nonempty nodes and arcs lists")
-    node_index, balances = {}, []
+    node_index: dict[Any, int] = {}
+    balances: list[float] = []
     for node in nodes:
         if not isinstance(node, dict):
             raise ScenarioError("Each node must be an object")
@@ -91,7 +93,7 @@ def solve_transport(scenario: dict):
         coefficients.extend([1.0, -1.0])
     matrix = coo_matrix((coefficients, (rows, cols)), shape=(len(nodes), len(arcs))).tocsc()
     # Necessary feasibility checks explain common input problems before invoking HiGHS.
-    outgoing = {key: [] for key in node_index}
+    outgoing: dict[Any, list[int]] = {key: [] for key in node_index}
     incoming_capacity = dict.fromkeys(node_index, 0.0)
     outgoing_capacity = dict.fromkeys(node_index, 0.0)
     for arc, capacity in zip(arcs, capacities, strict=True):

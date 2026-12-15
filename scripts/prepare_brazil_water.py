@@ -59,8 +59,8 @@ def prepare(output, source_pdf=None):
         ("Arco Norte", {2024: 94.6, 2025: 106.5}, {2024: 52.4, 2025: 56.5}),
         ("Rest of Brazil", {2024: 84.4, 2025: 95.2}, {2024: 82.8, 2025: 93.0}),
     ):
-        for direction, values in (("movements", movement), ("exports", exports)):
-            for year, value in values.items():
+        for direction, by_year in (("movements", movement), ("exports", exports)):
+            for year, value in by_year.items():
                 add("grain_regions", region, direction, year, value, "million_tonnes", 14,
                     "Maize/soybean geographic port aggregates; movements and exports overlap; "
                     "not individual origin-destination corridors or navigable itineraries")

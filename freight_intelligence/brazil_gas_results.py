@@ -8,6 +8,7 @@ from pathlib import Path
 import polars as pl
 
 from freight_intelligence.ingestion.brazil_gas import annual_volumes
+from freight_intelligence.utils.numbers import as_float
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "deployment/brazil_gas"
 
@@ -64,7 +65,7 @@ def load_gas(root=DEFAULT_ROOT, *, expected_year=2025):
                             cell["point_type"] == row["point_type"] for cell in cells)
                 if count != row["missing_daily_values"]:
                     raise ValueError("Gas missing-cell diagnostics disagree with operator totals")
-        if (rows["observed_daily_values"].sum() + rows["missing_daily_values"].sum()
+        if (as_float(rows["observed_daily_values"].sum()) + as_float(rows["missing_daily_values"].sum())
                 != source["daily_values"]):
             raise ValueError("Gas source observation count disagrees")
     return monthly, annual, metadata

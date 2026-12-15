@@ -7,6 +7,7 @@ import io
 import re
 from collections import defaultdict
 from decimal import Decimal
+from typing import Any
 
 MAX_BYTES = 8 * 1024 * 1024
 LEGACY_UNITS_SHA256 = "c885e815d1c00048d41e5aecb299bb7ffe44f03bffeb6543fababaf2223ac67e"
@@ -57,8 +58,12 @@ def parse_month(raw, year, month, *, deduplicate_identical=False, legacy_unit_co
     if (not header_matches or header[13:13 + days] != expected_dates
             or any(value.strip() for value in header[13 + days:])):
         raise ValueError("ANP gas columns or full calendar month differ from the contract")
-    totals, seen, operator_names = defaultdict(Decimal), {}, {}
-    missing, observed, negatives = defaultdict(int), defaultdict(int), defaultdict(int)
+    totals: defaultdict[Any, Decimal] = defaultdict(Decimal)
+    seen: dict[Any, Any] = {}
+    operator_names: dict[str, str] = {}
+    missing: defaultdict[Any, int] = defaultdict(int)
+    observed: defaultdict[Any, int] = defaultdict(int)
+    negatives: defaultdict[Any, int] = defaultdict(int)
     source_rows, selected_rows = 0, 0
     missing_cells = []
     exact_duplicates_excluded = 0
@@ -143,7 +148,8 @@ def annual_volumes(monthly):
     year, = {row["year"] for row in monthly}
     if {row["month"] for row in monthly} != set(range(1, 13)):
         raise ValueError("A complete twelve-month gas year is required")
-    seen, totals = set(), defaultdict(Decimal)
+    seen: set[tuple[Any, ...]] = set()
+    totals: defaultdict[str, Decimal] = defaultdict(Decimal)
     for row in monthly:
         key = (row["month"], row["operator_id"], row["point_type"])
         if key in seen or row["point_type"] not in {"receipt", "delivery"}:

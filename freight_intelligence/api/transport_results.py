@@ -66,8 +66,8 @@ def load_transport_results(directory: Path):
             raise ValueError("Empty results or duplicate arc identifiers")
         if len({node.node_id for node in nodes}) != len(nodes):
             raise ValueError("Duplicate node identifiers")
-        incoming = {node.node_id: [] for node in nodes}
-        outgoing = {node.node_id: [] for node in nodes}
+        incoming: dict[str, list[float]] = {node.node_id: [] for node in nodes}
+        outgoing: dict[str, list[float]] = {node.node_id: [] for node in nodes}
         for arc in arcs:
             if (
                 arc.origin not in outgoing
@@ -84,7 +84,11 @@ def load_transport_results(directory: Path):
             expected = arc.flow / arc.capacity if arc.capacity else None
             if (expected is None) != (arc.utilization is None):
                 raise ValueError("Invalid utilization")
-            if expected is not None and not math.isclose(expected, arc.utilization, abs_tol=1e-7):
+            if (
+                expected is not None
+                and arc.utilization is not None
+                and not math.isclose(expected, arc.utilization, abs_tol=1e-7)
+            ):
                 raise ValueError("Inconsistent utilization")
             outgoing[arc.origin].append(arc.flow)
             incoming[arc.destination].append(arc.flow)

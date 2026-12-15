@@ -9,6 +9,14 @@ import polars as pl
 from freight_intelligence.ml.annual_forecast import INTERPRETATION, MODELS
 
 
+def _year(value: object) -> int:
+    """A year read from a Polars column statistic; anything but an integer is a broken bundle."""
+    if not isinstance(value, int):
+        # ValueError, like every other broken-bundle check, so callers handle one exception.
+        raise ValueError(f"Expected an integer year, got {value!r}")  # noqa: TRY004
+    return value
+
+
 def file_signature(paths):
     """Include file versions in bounded dashboard cache keys."""
     return tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in paths)
@@ -57,12 +65,12 @@ def load_projection_files(directory: Path, source_file: Path):
         required = columns - {"wape"}
         if any(data.select(sorted(required)).null_count().row(0)):
             raise ValueError("Saved projection bundle contains null fields")
-    for data, columns in [
+    for data, value_columns in [
         (annual, ["total_value"]),
         (forecast, ["forecast_value"]),
         (evaluation, ["mae", "rmse", "wape"]),
     ]:
-        for column in columns:
+        for column in value_columns:
             values = data[column].drop_nulls()
             if len(values) and (
                 not values.dtype.is_numeric() or not values.is_finite().all() or (values < 0).any()
@@ -90,7 +98,7 @@ def load_projection_files(directory: Path, source_file: Path):
             raise ValueError("Missing or ambiguous baseline selection")
         if set(series["model"]) != {selection["model"].item()}:
             raise ValueError("Projection model differs from selected baseline")
-        if series["year"].min() <= source_series["year"].max():
+        if _year(series["year"].min()) <= _year(source_series["year"].max()):
             raise ValueError("Projection overlaps source scenario years")
         if series["year"].n_unique() != series.height:
             raise ValueError("Duplicate projection years")

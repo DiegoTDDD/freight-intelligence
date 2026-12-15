@@ -65,6 +65,8 @@ jobs:
 
     - name: Check code quality
       run: python -m ruff check .
+    - name: Type check
+      run: python -m mypy
 
     - name: Check host-independent portfolio evidence against public snapshots
       run: python scripts/build_portfolio_evidence.py --check

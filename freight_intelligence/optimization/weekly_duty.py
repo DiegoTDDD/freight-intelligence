@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 from freight_intelligence.optimization.night_extension import extension_sensitivity
 
@@ -150,7 +151,11 @@ def review_week(payload, root=DEFAULT_ROOT):
     if covered > 10080:
         raise ValueError("History exceeds the seven-day window")
     limits = policy["limits"]
-    flags, unknown, timeline, shifts, rests = [], [], [], [], []
+    flags: list[dict[str, Any]] = []
+    unknown: list[str] = []
+    timeline: list[dict[str, Any]] = []
+    shifts: list[dict[str, Any]] = []
+    rests: list[dict[str, Any]] = []
     daily_work = [0] * 7
 
     def flag(code, minute):

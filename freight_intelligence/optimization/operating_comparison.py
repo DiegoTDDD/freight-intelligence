@@ -31,11 +31,13 @@ def compare_operation(case):
     if start > end:
         raise ScenarioError("period_start must not follow period_end")
     scenario = case.get("scenario")
+    if not isinstance(scenario, dict):
+        raise ScenarioError("scenario must be an object")
     allocation, _, optimum = solve_transport(scenario)
     observed = case.get("observed_flows")
     if not isinstance(observed, list):
         raise ScenarioError("observed_flows must list every arc, including zero flows")
-    flows = {}
+    flows: dict[str, float] = {}
     for row in observed:
         if not isinstance(row, dict):
             raise ScenarioError("Each observed flow must be an object")
@@ -45,7 +47,7 @@ def compare_operation(case):
         flows[key] = number(row.get("flow"), f"{key} observed flow")
     if set(flows) != {arc["id"] for arc in scenario["arcs"]}:
         raise ScenarioError("Observed arc IDs must exactly match the scenario")
-    net = {node["id"]: [] for node in scenario["nodes"]}
+    net: dict[str, list[float]] = {node["id"]: [] for node in scenario["nodes"]}
     costs, details = [], []
     optimized = dict(zip(allocation["arc_id"], allocation["flow"], strict=True))
     for arc in scenario["arcs"]:

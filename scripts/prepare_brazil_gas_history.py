@@ -9,6 +9,7 @@ import urllib.request
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urljoin, urlparse
 
 import polars as pl
@@ -40,7 +41,7 @@ def discover(html, years):
     parser.feed(html)
     result = {}
     for year in years:
-        months = {}
+        months: dict[Any, Any] = {}
         for href in parser.urls:
             url = urljoin(SOURCE, href)
             parsed = urlparse(url)

@@ -382,7 +382,7 @@ if view == "Historical observations":
             st.caption(
                 t(
                     f"Model: {selected_model}. Refit on all supplied points after test scoring. "
-                    f"Forecast years: {future['year'].min()}–{future['year'].max()}. Unit: {unit}."
+                    f"Forecast years: {future['year'][0]}–{future['year'][-1]}. Unit: {unit}."
                 )
             )
             st.warning(

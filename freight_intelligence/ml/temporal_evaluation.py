@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -48,7 +49,9 @@ def evaluate_temporally(data, min_train_points=4, horizon_points=1, test_points=
     if not values.is_finite().all() or (values < 0).any() or data["year"].min() < 1900:
         raise ValueError("Values must be finite/nonnegative and years >= 1900")
 
-    predictions, scores, choices = [], [], {}
+    predictions: list[dict[str, Any]] = []
+    scores: list[dict[str, Any]] = []
+    choices: dict[Any, Any] = {}
     for metric in sorted(data["metric_type"].unique()):
         series = data.filter(pl.col("metric_type") == metric).sort("year")
         years = series["year"].to_numpy().astype(float)

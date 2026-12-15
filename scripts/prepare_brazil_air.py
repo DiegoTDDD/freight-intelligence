@@ -33,8 +33,9 @@ def aggregate(source, end_year=2025, pair_start_year=2023):
     source = Path(source)
     if not 0 < source.stat().st_size <= 450 * 1024**2:
         raise ValueError("Empty or oversized ANAC source")
-    monthly, pairs = defaultdict(lambda: [0] * 7), defaultdict(lambda: [0] * 7)
-    counts = defaultdict(int)
+    monthly: defaultdict[tuple, list[int]] = defaultdict(lambda: [0] * 7)
+    pairs: defaultdict[tuple, list[int]] = defaultdict(lambda: [0] * 7)
+    counts: defaultdict[str, int] = defaultdict(int)
     airports = {}
     with source.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, delimiter=";")
@@ -66,7 +67,7 @@ def aggregate(source, end_year=2025, pair_start_year=2023):
                       "INTERNACIONAL": "international"}.get(row["NATUREZA"])
             if nature is None:
                 raise ValueError(f"Unknown ANAC flight nature: {row['NATUREZA']}")
-            metrics = []
+            metrics: list[int | None] = []
             for field in FIELDS:
                 value = row[field].strip()
                 if not value:
@@ -92,11 +93,11 @@ def aggregate(source, end_year=2025, pair_start_year=2023):
                                       "country": row[f"AEROPORTO_DE_{side}_PAIS"]}
             for target in targets:
                 target[3] += 1
-                for index, value in enumerate(metrics):
-                    if value is None:
+                for index, kilograms in enumerate(metrics):
+                    if kilograms is None:
                         target[4 + index] += 1
                     else:
-                        target[index] += value
+                        target[index] += kilograms
     if not monthly or not pairs:
         raise ValueError("No ANAC observations in requested scope")
     monthly_frame = pl.DataFrame([(*key, *values) for key, values in sorted(monthly.items())],

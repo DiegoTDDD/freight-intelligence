@@ -8,6 +8,7 @@ from pathlib import Path
 import polars as pl
 
 from freight_intelligence.ml.annual_forecast import INTERPRETATION, MODELS
+from freight_intelligence.utils.numbers import as_float
 
 SCORE_COLUMNS = [
     "phase",
@@ -154,9 +155,9 @@ def load_temporal_report(directory: Path, source_file: Path):
             if rows.is_empty() or row["folds_expected"] != row["folds_available"]:
                 raise ValueError("Incomplete eligible model")
             expected = {
-                "mae": rows["absolute_error"].mean(),
-                "rmse": math.sqrt(rows["squared_error"].mean()),
-                "wape": rows["absolute_error"].sum() / rows["actual"].sum()
+                "mae": as_float(rows["absolute_error"].mean()),
+                "rmse": math.sqrt(as_float(rows["squared_error"].mean())),
+                "wape": as_float(rows["absolute_error"].sum()) / as_float(rows["actual"].sum())
                 if rows["actual"].sum()
                 else None,
             }

@@ -5,6 +5,7 @@ import hashlib
 import heapq
 import json
 from pathlib import Path
+from typing import Any
 
 from freight_intelligence.optimization.transport import identifier, number
 
@@ -32,7 +33,7 @@ def route_vehicle(network, vehicle, origin, destination):
     per_km = number(vehicle.get("cost_per_km"), "cost per km")
     if weight <= 0 or height <= 0 or per_km < 0:
         raise ValueError("Vehicle weight/height must be positive and cost nonnegative")
-    adjacency = {node: [] for node in nodes}
+    adjacency: dict[Any, list[Any]] = {node: [] for node in nodes}
     identifiers, excluded = set(), []
     edge_details, excluded_reasons = {}, {}
     for edge in edges:

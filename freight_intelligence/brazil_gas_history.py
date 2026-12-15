@@ -5,6 +5,7 @@ import json
 import math
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 
@@ -14,6 +15,7 @@ from freight_intelligence.ingestion.brazil_gas import (
     LEGACY_UNITS_URL,
     annual_volumes,
 )
+from freight_intelligence.utils.numbers import as_float
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "deployment/brazil_gas_history"
 
@@ -80,7 +82,8 @@ def _cached_history(root, signature):
             subset = rows.filter(pl.col("month") == source["month"])
             if (subset["missing_daily_values"].sum() != source["missing_daily_values"]
                     or sum(len(g["dates"]) for g in source["missing_groups"]) != source["missing_daily_values"]
-                    or subset["observed_daily_values"].sum() + subset["missing_daily_values"].sum() != source["daily_values"]):
+                    or as_float(subset["observed_daily_values"].sum()) + as_float(subset["missing_daily_values"].sum())
+                    != source["daily_values"]):
                 raise ValueError("Historical gas source diagnostics disagree")
     return data, annuals, metadata
 
@@ -92,7 +95,7 @@ def missing_groups(metadata, point_type, operator_id=None, month=None):
             continue
         groups = source.get("missing_groups")
         if groups is None:
-            grouped = {}
+            grouped: dict[Any, Any] = {}
             for cell in source.get("missing_cells", []):
                 key = (cell["operator_id"], cell["point_id"], cell["source_record"])
                 group = grouped.setdefault(key, {k: v for k, v in cell.items() if k != "date"})

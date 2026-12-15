@@ -6,6 +6,8 @@ from pathlib import Path
 
 import polars as pl
 
+from freight_intelligence.utils.numbers import as_float
+
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "deployment/brazil_road"
 STATES = "AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO"
 
@@ -57,7 +59,7 @@ def _load_bundle(root):
     total = monthly["tonnes"].sum()
     if (total != reconciliation["annual_tonnes"]
             or reconciliation["status"] != "annual_total_reconstructed_from_monthly_chart"
-            or abs(total / 1e9 - reconciliation["summary_rounded_billion_tonnes"]) >= 0.05):
+            or abs(as_float(total) / 1e9 - reconciliation["summary_rounded_billion_tonnes"]) >= 0.05):
         raise ValueError("Road annual total does not reconcile with monthly series and rounded summary")
     return data.sort("tonnes", descending=True), monthly.sort("month"), metadata
 

@@ -849,7 +849,7 @@ def render_geographic_routes(t):
                 t("Destination longitude"), -180.0, 180.0, -47.0608, format="%.6f"
             )
         vehicle = None
-        if truck:
+        if truck and preset is not None:  # the profile selector is shown whenever truck is on
             vehicle = {}
             columns = st.columns(3)
             labels = {"height": "Height (m)", "width": "Width (m)", "length": "Length (m)",

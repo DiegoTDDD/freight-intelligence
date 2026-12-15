@@ -18,7 +18,7 @@ def test_occupied_port_is_not_killed_or_replaced(monkeypatch):
     monkeypatch.setattr(launcher, "occupied", lambda port: True)
     spawn = Mock()
     monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
-    with pytest.raises(RuntimeError, match="ocupada"):
+    with pytest.raises(RuntimeError, match="is held by"):
         launcher.ensure_dashboard()
     spawn.assert_not_called()
 

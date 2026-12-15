@@ -11,6 +11,7 @@ from pathlib import Path
 from streamlit.proto.BackMsg_pb2 import BackMsg
 from streamlit.proto.ForwardMsg_pb2 import ForwardMsg
 from websockets.asyncio.client import connect
+from websockets.typing import Subprotocol
 
 
 async def main():
@@ -20,7 +21,7 @@ async def main():
         for _ in range(6):
             connection = await connect(
                 "ws://127.0.0.1:8501/_stcore/stream",
-                subprotocols=["streamlit"], open_timeout=10,
+                subprotocols=[Subprotocol("streamlit")], open_timeout=10,
             )
             connections.append(connection)
             for _ in range(3):

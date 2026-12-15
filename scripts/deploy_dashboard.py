@@ -26,10 +26,10 @@ def trigger_deploy(hook, revision):
         or url.fragment
     ):
         raise ValueError("Deploy hook must target the configured Render service over HTTPS")
-    query = urllib.parse.parse_qs(url.query)
-    if set(query) != {"key"} or len(query["key"]) != 1 or not query["key"][0]:
+    params = urllib.parse.parse_qs(url.query)
+    if set(params) != {"key"} or len(params["key"]) != 1 or not params["key"][0]:
         raise ValueError("A valid private Render deploy hook is required")
-    query = urllib.parse.urlencode({"key": query["key"][0], "ref": revision})
+    query = urllib.parse.urlencode({"key": params["key"][0], "ref": revision})
     request = urllib.request.Request(
         urllib.parse.urlunsplit(url._replace(query=query)), data=b"", method="POST"
     )

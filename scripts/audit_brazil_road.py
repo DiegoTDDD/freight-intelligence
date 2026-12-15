@@ -6,6 +6,7 @@ import json
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 from freight_intelligence.brazil_road import DEFAULT_ROOT, load_road_monthly
@@ -33,7 +34,7 @@ def audit(output, *, fetch=fetch_source, baseline=DEFAULT_ROOT):
     if output == protected or protected in output.parents:
         raise ValueError("Audit output must be outside served snapshots")
     output.mkdir(parents=True, exist_ok=False)
-    report = {"checked_at": datetime.now(UTC).isoformat(), "status": "validation_failed",
+    report: dict[str, Any] = {"checked_at": datetime.now(UTC).isoformat(), "status": "validation_failed",
               "publication": "This audit never changes served snapshots or deploys a service"}
     try:
         monthly, metadata = load_road_monthly(baseline)

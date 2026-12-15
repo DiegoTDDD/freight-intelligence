@@ -115,7 +115,8 @@ def authentication_dependencies():
         if principal is not None:
             # The matched route is independent of a deployment's mount/root prefix.
             route = request.scope.get("route")
-            permission = ROUTE_PERMISSIONS.get(getattr(route, "path", None))
+            path = getattr(route, "path", None)
+            permission = ROUTE_PERMISSIONS.get(path) if isinstance(path, str) else None
             # New protected routes must be assigned explicitly rather than inheriting access.
             if permission is None or permission not in principal["permissions"]:
                 raise HTTPException(status_code=403, detail="Permission denied")

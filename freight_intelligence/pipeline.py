@@ -1,7 +1,9 @@
 import argparse
 import json
 import os
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from freight_intelligence.analytics.annual_cagr import main as build_annual_cagr
 from freight_intelligence.analytics.annual_growth import main as build_annual_growth
@@ -37,7 +39,7 @@ def main() -> None:
 
     os.chdir(Path(__file__).resolve().parents[1])
 
-    steps = [
+    steps: list[tuple[str, Callable[..., object], list[str], list[str], bool]] = [
         (
             "Bronze ingestion",
             ingest_faf5,
@@ -111,8 +113,8 @@ def main() -> None:
         ),
     ]
 
-    rebuilt = {}
-    plan = []
+    rebuilt: dict[str, bool] = {}
+    plan: list[dict[str, Any]] = []
 
     for name, step, outputs, dependencies, accepts_force in steps:
         dependency_rebuilt = any(rebuilt[dependency] for dependency in dependencies)
