@@ -68,6 +68,6 @@ def test_dashboard_lock_supports_streamlit_and_all_app_requirements():
     for text in project["dependencies"] + project["optional-dependencies"]["app"]:
         requirement = Requirement(text)
         assert pins[normalize(requirement.name)] in requirement.specifier
-    assert pins["streamlit"] == "1.62.0"
+    assert pins["streamlit"] == "1.68.0"
     assert pins["pyarrow"] == "25.0.1"
     assert pins["websockets"].startswith("16.")

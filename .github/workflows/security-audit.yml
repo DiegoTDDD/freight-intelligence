@@ -1,0 +1,42 @@
+name: Security audit
+
+# Audits the two locked runtimes (the hosted API and the hosted dashboard) with pip-audit.
+# Fails on any known vulnerability, so a fix is a reviewed lock update.
+on:
+  push:
+    paths:
+      - "requirements/*.lock"
+      - ".github/workflows/security-audit.yml"
+  schedule:
+    - cron: "23 7 * * 1"   # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # only used to keep the weekly schedule enabled (see last step)
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lock: [api-linux-py313.lock, dashboard-linux-py313.lock]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pip-audit
+      - name: Audit ${{ matrix.lock }}
+        run: pip-audit -r requirements/${{ matrix.lock }} --disable-pip --no-deps --progress-spinner off
+
+  keep-enabled:
+    needs: audit
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the weekly schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/security-audit.yml/enable"
