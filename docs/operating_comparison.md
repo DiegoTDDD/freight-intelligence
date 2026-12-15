@@ -1,4 +1,4 @@
-# Operating allocation comparison — X04-T01
+# Operating allocation comparison
 
 The local command validates declared observed flows and compares them with the
 minimum-cost allocation under the **same supplied costs and constraints**.
@@ -32,7 +32,7 @@ authenticate records or disclose omitted constraints. `source_authenticity` stay
 `not_independently_verified`, including for declared operating records. The hash
 identifies the input case; it does not authenticate its underlying source records.
 
-## Results and remaining acceptance
+## Results and limits
 
 `observed_allocation_model_cost` re-prices observed flows with scenario unit costs;
 it is not an invoice total. `modeled_opportunity` is the difference from
@@ -40,6 +40,5 @@ it is not an invoice total. `modeled_opportunity` is the difference from
 `realized_savings` is always null. Flows are divisible, and vehicle schedules or
 other omitted constraints are outside the comparison.
 
-**X04-T01 is implemented; X04 remains open.** Completion still needs authenticated
-operating inputs, reviewed constraints/cost basis and comparable realized outcomes
-from an actual operation. Synthetic cases and provenance labels cannot close it.
+Measuring a real saving would need authenticated operating inputs, a reviewed cost basis and
+comparable realized outcomes from an actual operation; synthetic cases cannot show it.

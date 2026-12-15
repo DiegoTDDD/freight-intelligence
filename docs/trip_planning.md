@@ -2,8 +2,7 @@
 
 The **Trip cost and breaks** workspace and `GET /api/brazil/trip-planning`
 calculate a dated planning scenario. They do not authorize dispatch or certify
-complete legal compliance. **X02 remains open** for operating acceptance and the
-remaining night-extension/regime, collective-agreement and real-record validation.
+complete legal compliance; collective agreements and real driver records are not validated.
 The separate [weekly review](weekly_duty.md) now implements selected weekly rest
 checks and base-window night-work accounting.
 
@@ -96,5 +95,4 @@ tested and published through CI before expanding the accepted date interval.
 
 The [seven-day review](weekly_duty.md) now evaluates explicit activity sequences,
 carry-in history and selected daily/weekly rest rules. It does not automatically
-combine with a day/toll scenario or authenticate driver records. Complete X02
-acceptance remains open for the stated operating contexts.
+combine with a day/toll scenario or authenticate driver records.

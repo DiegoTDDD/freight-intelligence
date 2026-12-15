@@ -215,7 +215,7 @@ result and actual work/rest duration are unchanged. Conditional excess is a revi
 reason, not an authoritative violation. [Sensitivity contract](weekly_duty.md#conditional-night-extension).
 [Schema, dates, examples and unsupported contexts](weekly_duty.md).
 
-**Regime declaration (X02-T07):** `employment_regime` is optional for compatibility,
+**Regime declaration:** `employment_regime` is optional for compatibility,
 but omission defaults to `unknown`. Only `standard_private_employee` within the
 reviewed week range enables selected references. `unknown` and
 `collective_or_exempt` return observed history with null references/qualifications,

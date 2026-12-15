@@ -2,7 +2,7 @@ import hashlib
 import io
 import json
 import os
-from datetime import date
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from zipfile import ZipFile
@@ -211,7 +211,7 @@ if view == "Historical observations":
             if gold_path.stat().st_size > 2097152 or documentation_path.stat().st_size > 65536:
                 raise ValueError("Local annual totals or documentation exceed expected size limits")
             st.session_state["historical_result"] = prepare_report(
-                gold_path.read_bytes(), documentation_path.read_bytes(), date.today().isoformat()
+                gold_path.read_bytes(), documentation_path.read_bytes(), datetime.now(UTC).date().isoformat()
             )
             st.success(t("Local historical estimates evaluated. Projection years were excluded."))
         except (OSError, ValueError, pl.exceptions.PolarsError) as error:

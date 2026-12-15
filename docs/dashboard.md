@@ -56,21 +56,15 @@ in the same download. The forecast uses the validation-selected model refit on a
 points. The history and forecast have distinct chart series; results use each metric's units.
 Zero keeps an evaluation-only result and removes forecasts on the next submission.
 
-## Opening the dashboard on Windows
+## Opening the dashboard locally
 
-Double-click `Abrir LogiNexus.cmd` in the repository folder. It uses the project's `.venv`
-when available, otherwise the existing `miniconda3/envs/freight-intelligence` environment.
-Set `LOGINEXUS_PYTHON` to the full Python executable path for another installation.
-No packages are installed automatically and no pipeline is run.
+```bash
+python -m freight_intelligence.launch_dashboard            # opens the browser
+python -m freight_intelligence.launch_dashboard --no-browser --port 8502
+```
 
-The launcher reuses a responding Streamlit service on port 8501. If the port is occupied
-by a nonresponding/different service it reports an error instead of killing that process.
-When starting the dashboard, it binds to 127.0.0.1, waits for the health endpoint and then
-opens the browser. Startup errors go to `logs/dashboard.log`, which is excluded from Git.
-The launcher can also be called with `python -m freight_intelligence.launch_dashboard`;
-`--no-browser` allows a terminal-only check and `--port` chooses another local port.
-
-The panel is a local process. Restarting Windows or stopping Python can make it unavailable;
-opening the launcher starts it again. This does not install an automatic Windows startup
-service, alter firewall settings, expose a public server, or automatically restart crashes.
-A responding health endpoint confirms the server, not every dataset's availability.
+The launcher reuses a responding Streamlit service on the chosen port (8501 by default). If the
+port is held by a different or unresponsive service, it reports an error instead of stopping that
+process. It binds to 127.0.0.1, waits for the health endpoint and then opens the browser. Startup
+errors go to `logs/dashboard.log`, which is excluded from Git. No packages are installed and no
+pipeline is run. A responding health endpoint confirms the server, not every dataset.

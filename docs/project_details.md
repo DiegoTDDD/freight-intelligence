@@ -7,10 +7,10 @@ example and limitation in one place.
 
 | Area | Implemented capability | Evidence and guide |
 | --- | --- | --- |
-| Data engineering | FAF5 CSV → Bronze Parquet → long-format Silver → analytical Gold; streaming/lazy processing, staged file replacement, ordered orchestration and dry-run plan | [Pipeline and original roadmap](roteiro_original.md), [source structure](../freight_intelligence/) |
+| Data engineering | FAF5 CSV → Bronze Parquet → long-format Silver → analytical Gold; streaming/lazy processing, staged file replacement, ordered orchestration and dry-run plan | [Source structure](../freight_intelligence/), [hosting decision](adr/0003-hosted-app-reads-hash-checked-snapshots.md) |
 | Freight analytics | Annual KPIs, growth across irregular years, CAGR, commodity mix, domestic modes, corridor concentration and leading corridors | [Dashboard guide](dashboard.md), [versioned demo aggregates](../deployment/preview_data/) |
 | Forecast evaluation | Persistence, linear and CAGR baselines; expanding-window validation and reserved tests for rail, air, port handling and Transpetro oil movements; vintage cutoffs and units kept separate | [Evaluation methodology](temporal_evaluation.md), [all candidate scores](portfolio_evidence.md#forecast-results-including-competing-baselines), [port/oil vintage reports](brazil_modal_forecasts.md) |
-| Brazilian railway | ANTT movements, 2006–2025; monthly/annual series, commodities, state pairs and concessionaires; reserved forecast evaluation | [Railway coverage and units](brasil.md) |
+| Brazilian railway | ANTT movements, 2006–2025; monthly/annual series, commodities, state pairs and concessionaires; reserved forecast evaluation | [Railway coverage and units](brazil_rail.md) |
 | Brazilian road | 28 observed months, July 2024–October 2026, split by own-account flag; 775 paired 2025 state flows with independent margin reconciliation. Archived yearbook months and sixteen RGI pairs remain separate | [Road history](brazil_road_history.md), [state pairs](brazil_road_od.md), [archived regional flows](brazil_road.md) |
 | Brazilian water | 43 annual/regional references, 62 original port-handling months, 21 regional cabotage shares and 510 observed OD pairs; original exports preserved | [ANTAQ sources](brazil_water.md), [monthly history](brazil_water_history.md) |
 | Inland-waterway transport | 62 monthly totals and three navigation components, January 2021–February 2026; 117 source cargo categories in 2025, preserving eight unavailable quantities and 46 explicit zeros | [Original inland transport exports and coverage](brazil_inland.md) |
@@ -21,11 +21,11 @@ example and limitation in one place.
 | Transport optimization | Minimum-cost allocation, capacities, supply/demand balance, transshipment and infeasibility detection | [Solver and exported results](transport_optimization.md) |
 | Scenario planner | Bounded editable networks, JSON import, separate simulation submission, reference/candidate comparison and portable downloads | [Planner walkthrough](scenario_planner.md), [synthetic input example](examples/transport_scenario.json) |
 | Geographic routing | Distinct OSRM car-reference and Valhalla truck engines; explicit dimensions, weight, axles and hazardous cargo; map, maneuvers and GeoJSON | [Truck profiles and restrictions](truck_routing.md), [saved truck geometry](../deployment/route_examples/sao_paulo_campinas_truck.geojson) |
-| Trip cost and breaks | Dated Autoban commercial-per-axle tolls for continuous SP-330/SP-348 km 20–100; selected daytime duty limits, loading/waiting as work, pauses and explicit unsupported cases; complete X02 compliance remains open | [Scope, example and API](trip_planning.md) |
+| Trip cost and breaks | Dated Autoban commercial-per-axle tolls for continuous SP-330/SP-348 km 20–100; selected daytime duty limits, loading/waiting as work, pauses and explicit unsupported cases; not a full legal compliance check | [Scope, example and API](trip_planning.md) |
 | Seven-day duty review | Explicit declared histories, daily/combined weekly rest checks, seventh-workday flags, missing-data handling, dated policy, chart and bounded stateless API; no dispatch certification | [Rules, examples and API](weekly_duty.md) |
 | Night-work accounting | Exact 22:00–05:00 overlap, shift/weekly references and separate conditional extension sensitivity, real time preserved, meals/rest excluded, regime review and portable examples | [Calculation and portable evidence](weekly_duty.md#night-work-real-minutes-and-reduced-hour-accounting) |
 | Read-only API | Documented indicators, histories, forecasts, quality diagnostics and saved allocations; filters, pagination, optional key/user permissions; hosted public snapshots isolated from private plans | [Endpoint reference](api.md), [authentication and roles](api_authentication.md) |
-| Delivery and recovery | Windows/Linux CI, pinned container runtimes, source/data hashes, memory regression checks, exact-tested-commit deployment and recovery archives | [CI workflow](../.github/workflows/ci_pipeline.yml), [deployment](publicacao_continua.md), [recovery](recovery.md) |
+| Delivery and recovery | Windows/Linux CI, pinned container runtimes, source/data hashes, memory regression checks, exact-tested-commit deployment and recovery archives | [CI workflow](../.github/workflows/ci_pipeline.yml), [deployment](adr/0004-deploy-only-the-tested-commit.md), [recovery](recovery.md) |
 | Source refresh | Scheduled bounded ANP 2021–2025 (60 monthly reports), ANTT PDF and streaming ANAC CSV revision audits; changed sources quarantined for review rather than automatically published | [Audit policy](source_refresh.md) |
 
 These are workspaces within one application and analytical package. They do not require separate hosted dashboards.
@@ -94,11 +94,11 @@ These English-interface captures were taken on 2026-11-18 and 2026-11-19 from th
 </details>
 
 <details>
-<summary>Railway workspace — earlier capture using the optional Portuguese interface</summary>
+<summary>Railway workspace</summary>
 
-The railway view includes observed history, monthly movements, commodities and reserved forecast evaluation. This earlier screenshot demonstrates the optional translation; English is the default.
+The railway view includes observed history, monthly movements, commodities and reserved forecast evaluation.
 
-![Brazilian railway history with the optional Portuguese translation](images/brasil.png)
+![Brazilian railway history in the English interface](images/rail-history-en.jpg)
 
 </details>
 
@@ -147,8 +147,7 @@ and [portable JSON](examples/trip_planning.json) are available while the demo sl
 
 ![English trip cost and breaks workspace: dated toll estimate and work/break timeline](images/trip-cost-breaks.jpg)
 
-The screenshot shows selected planning limits; complete operating compliance
-remains an open X02 requirement.
+The screenshot shows selected planning limits, not a full operating compliance check.
 
 ### Declared seven-day duty review
 
@@ -158,7 +157,7 @@ synthetic week displays **168 covered hours and 44 declared work hours** for
 history. Unknown history is not silently filled with rest or zero work.
 
 [Full policy, dates and API](weekly_duty.md) · [Portable example report](examples/weekly_duty_report.json).
-This expands the simulator; complete operational X02 acceptance remains open.
+It extends the simulator and does not certify operational compliance.
 
 ![English seven-day declared-duty review: explicit coverage and daily work chart](images/weekly-duty-review.jpg)
 
@@ -207,7 +206,7 @@ python -m pip install -e ".[app,dev]"
 python -m streamlit run dashboards/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-The source launcher normally reads locally generated FAF outputs. Use the Docker demo above for the prepackaged public snapshot. Windows users with the configured project environment can also use [Abrir LogiNexus.cmd](../Abrir%20LogiNexus.cmd); [startup guide](dashboard.md).
+The source launcher normally reads locally generated FAF outputs. Use the Docker demo above for the prepackaged public snapshot. `python -m freight_intelligence.launch_dashboard` starts it and opens the browser ([startup guide](dashboard.md#opening-the-dashboard-locally)).
 
 ## Architecture
 
@@ -288,17 +287,14 @@ see [methodology, units and source-edition limits](brazil_modal_forecasts.md).
 
 - FAF includes estimates and future scenarios. Agreement with held-out FAF scenario points is not evidence of future observed-demand accuracy.
 - Brazilian series use different populations and units. Airport stages, gas-point transfers, railway movements and port handling may repeat the same physical cargo; they are not comparable national modal shares.
-- Truck routing applies available mapped restrictions without verified current dispatch assurance. Dated corridor toll estimates and selected driver-hours calculations are implemented in E18–E20, including the X02-T07 weekly regime gate. Complete operating/legal acceptance, dispatch certification and a provider SLA remain unverified or unavailable.
+- Truck routing applies available mapped restrictions; it does not certify current road conditions for dispatch, and the free providers have no availability guarantee. The dated corridor tolls and selected driver-hours checks plan and flag; they are not a legal compliance review.
 - Optimization examples use explicit **synthetic** demand/cost inputs. Scenario cost differences are not measured savings at a real company.
-- The fixed outstanding requirements are **X01–X04**: commercial dispatch assurance, complete toll/duty operating acceptance, independent API hosting/production availability and measured real-company outcomes. Additional unnamed sources or years do not reopen delivered scopes. The [marked checklist](expansion_execution.md#progress-counter) records 12/12 original stages, 20/20 delivered expansions and 3/7 additional requirements closed.
+- Using this at a real carrier would need its own data and sign-off: vehicles and regions, employment terms and driver records, an availability target, and realized outcomes to compare against.
 
-See the [current expansion ledger](expansion_execution.md) for concrete deliveries and dependencies, [current status](status.md) for verification context, and the [recovered original roadmap](roteiro_original.md) as historical planning evidence.
-
-No paid services have been purchased. CI recovery artifacts have limited retention; save an independent copy using the [recovery instructions](recovery.md). The demo can be rebuilt from source and public aggregates; interactive session edits must be exported and are not a persistent customer database.
+CI recovery artifacts have limited retention; save an independent copy with the [recovery instructions](recovery.md). The demo can be rebuilt from source and public aggregates; interactive session edits must be exported and are not a persistent customer database.
 
 ### Operating allocation comparison
 
-[X04-T01 comparison tool](operating_comparison.md): validate declared observed
-flows and compare them with the same-network optimum. Includes a reproducible
-synthetic case (290 versus 190 model cost). This is modeled opportunity; real
-company outcomes remain unverified and X04 remains open. No records are uploaded.
+The [comparison tool](operating_comparison.md) validates declared observed flows and
+compares them with the same-network optimum. A reproducible synthetic case gives 290 versus
+190 model cost. That is modeled opportunity, not a measured saving. No records are uploaded.

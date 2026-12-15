@@ -56,6 +56,6 @@ Planner errors use these explanations without saving or replacing any allocation
 
 ## Comparing a declared observed allocation
 
-The [X04-T01 local comparison](operating_comparison.md) checks observed flows against
+The [local comparison](operating_comparison.md) checks observed flows against
 the same network, then compares both allocations at supplied costs. It reports
 modeled opportunity, with realized savings explicitly unavailable.

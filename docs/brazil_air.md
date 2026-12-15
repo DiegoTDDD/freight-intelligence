@@ -46,8 +46,8 @@ and the Brazilian-endpoint filter must not be confused with measurement errors.
 
 Six separate targets use 2010–2025: paid cargo, free cargo and mail, each split
 by domestic/international stages. All remain observed **kilogram subtotals**,
-with absent source values excluded and counted. This expands X07 with four named
-additional targets; it does not turn missing fields into complete national demand.
+with absent source values excluded and counted; missing fields are not turned into
+complete national demand.
 Training begins with eight years; expanding validation through 2022 selects
 persistence, linear or CAGR by MAE. The 2023–2025 reserved test is predicted from
 a single 2022 origin, without reselection or refitting on those three years.
@@ -111,7 +111,7 @@ forecast ZIP/provenance change is published through the normal CI gate. Units,
 source observations, reserved-test boundaries, model flags and numeric outputs
 are checked on load; HTTP requests do not train models.
 
-## Added 2023 airport-pair coverage — X05
+## Added 2023 airport-pair coverage
 
 The same reviewed official CSV supplies **18,699 additional pair/month/nature rows**
 for all twelve months of 2023: 13,355 domestic and 5,344 international. Original
@@ -123,9 +123,8 @@ cargo is 377,421,534 kg and international paid-stage cargo is 802,405,124 kg.
 
 All 36,860 earlier published 2024–2025 pair rows were preserved exactly by that
 addition; ANAC's later revision of 2025 is described at the top of this page. Monthly,
-annual, airport-reference and forecast files are unchanged. This closes X05 for
-one named additional population and period; it is not complete global/national
-shipment coverage or a promise of unspecified further sources.
+annual, airport-reference and forecast files are unchanged. This covers one named
+population and period, not complete national shipment coverage.
 [Machine-readable review](evidence/anac_pairs_2023_review.json).
 
 Select **Airport pairs → Air reference year → 2023** or query:

@@ -1,4 +1,4 @@
-# Independent public snapshot API — X03
+# Independent public snapshot API
 
 ## Delivery boundaries
 
@@ -8,12 +8,9 @@ with no local private-plan fallback, uploads, training or heavy pipeline run.
 The original local/private API image and required-auth deployment remain separate.
 Optional key/user authentication still works on this public image if configured.
 
-**X03 remains open** until its full availability acceptance is demonstrated.
-Separate hosting on a free plan is not a production uptime contract.
-
-Implementation checkpoint **X03-T01**: separate public-snapshot entry point,
-pinned API runtime, non-root/read-only container checks, metadata and public/private
-boundary tests. T02 and T03 evidence is recorded below; T04 remains open.
+It has its own entry point, a pinned runtime, non-root read-only container checks,
+metadata and public/private boundary tests. Separate hosting on a free plan is not a
+production uptime contract.
 
 ## Observed deployment
 

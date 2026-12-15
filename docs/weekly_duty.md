@@ -5,7 +5,7 @@ examples demonstrate a balanced week, insufficient daily rest, seven workdays an
 incomplete history, a cross-midnight night shift, reduced-hour excess and conditional
 night extension, plus unknown and collective/exempt regime examples. An optional JSON editor supports other declared scenarios.
 This is selected-rule screening, not authentication of driver records or a legal,
-payroll or dispatch decision. **X02 remains open** for complete operating acceptance.
+payroll or dispatch decision.
 
 ## Data contract and missing history
 
@@ -30,7 +30,7 @@ not verification of an agreement or a tachograph. No driver identifier is accept
 
 ## Declared employment regime
 
-**X02-T07 is implemented.** The optional `employment_regime` field accepts
+The optional `employment_regime` field accepts
 `standard_private_employee`, `collective_or_exempt` or `unknown`. Omission is
 accepted for older clients and means **unknown**, never an implicit standard
 regime. Invalid values, including JSON null, are rejected with 422 by the API.
@@ -132,8 +132,7 @@ Its base-window equivalent is exactly `3300/7` minutes, displayed as **7.86 hour
 Waiting at 02:00–05:00 is work. The final 05:00–06:00 hour retains its real length
 and triggers extension review. [Input](examples/night_duty_input.json),
 [full report](examples/night_duty_report.json) and the README screenshot remain
-available when hosting sleeps. This advances **X02** without closing its operating
-acceptance requirements.
+available when hosting sleeps.
 
 **Above-reference example:** the `night_limit_exceeded` fixture extends that
 scenario to 07:00. It has **480 real work minutes** and `3720/7` equivalent
@@ -141,7 +140,7 @@ minutes (**8.86 hours**), exceeding the selected 480-minute shift reference by
 exactly `360/7` minutes. It is flagged even though the real-work threshold is not
 exceeded; elapsed time stays 540 real minutes. [Input](examples/night_limit_input.json)
 and [report](examples/night_limit_report.json) are portable evidence of the
-**2026-11-21 E20 enhancement**. The rule-period snapshot remains reviewed through
+**2026-11-21 enhancement**. The rule-period snapshot remains reviewed through
 2026-11-20; this calculation update does not extend its legal date coverage.
 
 ## Conditional night extension
@@ -181,9 +180,8 @@ minutes (**7.87 hours**, below 480). If extension treatment applies, the equival
 would be `3368/7` minutes (**8.02 hours**, above 480). The base comparison remains
 false, the conditional comparison is true, violations remain empty and the result
 is **manual review required**. [Input](examples/night_extension_input.json) and
-[full report](examples/night_extension_report.json) are portable evidence. This
-enhances E20's arithmetic without asserting that X02's actual-regime or operating
-acceptance requirements have been met. Profile arithmetic reviewed 2026-11-21;
+[full report](examples/night_extension_report.json) are portable evidence. It
+does not decide which regime actually applies. Profile arithmetic reviewed 2026-11-21;
 the underlying supported rule period remains unchanged.
 
 ## Portable results

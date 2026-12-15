@@ -75,7 +75,7 @@ data. Future forecasts are point estimates without accuracy guarantees.
 The [portable report ZIP](../deployment/brazil_air/forecast.zip) contains scores,
 predictions, forecasts and source/split metadata.
 
-The independent [ANTT railway evaluation](brasil.md) covers 2006–2025;
+The independent [ANTT railway evaluation](brazil_rail.md) covers 2006–2025;
 validation-selected reserved-test WAPE is 4.75% TU and 1.61% TKU. Railway,
 airport-stage and FAF scenario populations must not be treated as equivalent.
 
@@ -409,4 +409,3 @@ its scope. [Road source reconciliation](brazil_road.md).
   and [vehicle/map limitations](truck_routing.md).
 - [Current verification runs](https://github.com/DiegoTDDD/freight-intelligence/actions/workflows/ci_pipeline.yml).
 - [Recovery instructions](recovery.md): source/data archives can be kept independently of Render.
-- [Open expansion items](expansion_execution.md): this report does not mark them complete.

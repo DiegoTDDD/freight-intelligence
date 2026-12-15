@@ -1,57 +1,48 @@
-# Recuperar o LogiNexus
+# Recovering LogiNexus
 
-O ZIP contém uma revisão do código, os pequenos agregados públicos FAF e ANTT,
-a avaliação histórica brasileira e o exemplo de rota geográfica incluídos nela.
-Não inclui ambientes Python, imagem Docker completa, senhas, uploads de sessão,
-dados brutos nem o Silver de aproximadamente 100 milhões de linhas.
-A revisão exata está em `REVISION.txt`; os manifestos dos conjuntos registram seus hashes.
+The recovery ZIP holds one committed revision of the code, the small public FAF and ANTT
+aggregates, the Brazilian historical evaluation and the saved route example. It does not hold
+Python environments, the full Docker image, secrets, session uploads, raw data or the
+~100-million-row Silver table. The exact revision is in `REVISION.txt`; each dataset manifest
+records its file hashes.
 
-## Abrir a cópia com os dados incluídos
+## Open the copy with its bundled data
 
-Extraia o ZIP e abra um terminal na pasta `LogiNexus`. Com Python 3.13 e as dependências
-do projeto instaladas, no PowerShell:
+Extract the ZIP and open a terminal in the `LogiNexus` folder. With Python 3.13 and the project
+dependencies installed:
 
-```powershell
-$env:LOGINEXUS_DASHBOARD_DATA_ROOT = (Resolve-Path deployment/preview_data).Path
+```bash
+export LOGINEXUS_DASHBOARD_DATA_ROOT="$(pwd)/deployment/preview_data"   # PowerShell: $env:LOGINEXUS_DASHBOARD_DATA_ROOT = (Resolve-Path deployment/preview_data).Path
 python -m streamlit run dashboards/app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Abra http://127.0.0.1:8502/. A variável acima é necessária: o inicializador normal usa
-os dados locais do projeto e não seleciona automaticamente o snapshot de demonstração.
-Se essa porta estiver ocupada, escolha outra; não encerre processos desconhecidos.
-Não é necessário executar o pipeline completo.
+Open http://127.0.0.1:8502/. The variable is required: the normal launcher reads the project's
+local outputs and does not pick the bundled snapshot by itself. The full pipeline is not needed.
 
-## Recuperação com Docker
+## Recover with Docker
 
-Com Docker instalado, dentro da pasta `LogiNexus`:
-
-```text
+```bash
 docker build -f deployment/Dockerfile.dashboard -t loginexus-dashboard:restore .
 docker run --rm -p 127.0.0.1:8502:8501 loginexus-dashboard:restore
 ```
 
-Abra http://127.0.0.1:8502/. Essa imagem seleciona automaticamente o snapshot incluído.
-A reconstrução precisa de acesso aos registros de imagens e pacotes; este backup
-de código e dados não é uma instalação inteiramente offline.
+This image selects the bundled snapshot automatically. Rebuilding needs access to the image and
+package registries, so the archive is not a fully offline installation.
 
-## Gerar outra cópia
+## Make another copy
 
-Na raiz de um repositório Git com esta ferramenta já commitada:
+From a Git checkout that already contains this tool:
 
-```text
-python scripts/package_recovery.py --output CAMINHO_DA_PASTA
+```bash
+python scripts/package_recovery.py --output PATH_TO_FOLDER
 ```
 
-Somente arquivos da revisão commitada são incluídos. Alterações locais não commitadas
-ficam de fora. O comando verifica os hashes do snapshot e a integridade ZIP antes de
-publicar a cópia, gera um arquivo SHA-256 e recusa sobrescrever cópias existentes.
+Only files from the committed revision are included. The command checks the snapshot hashes and
+the ZIP integrity before writing, adds a SHA-256 file and refuses to overwrite an existing copy.
 
-## Hospedagem e limites
+## Hosting
 
-`deployment/render.dashboard.yaml` descreve a hospedagem de demonstração.
-A versão atual está em https://loginexus-dashboard-preview.onrender.com/.
-Outro provedor pode reconstruir a imagem; custos e publicação precisam ser revistos.
-Nenhum plano gratuito ou fornecedor tem permanência garantida.
-
-O snapshot inclui projeções FAF, não observações futuras. Simulações usam custos
-fornecidos e os uploads/resultados de sessão não constituem armazenamento permanente.
+`deployment/render.dashboard.yaml` describes the demo host, currently
+https://loginexus-dashboard-preview.onrender.com/. Another provider can rebuild the same image.
+The snapshot contains FAF projections, not future observations, and session uploads are not
+persistent storage.

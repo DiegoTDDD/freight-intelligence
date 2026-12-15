@@ -80,7 +80,6 @@ real-time refresh. The local hourly development automation remains paused.
 
 ## ANAC air source revision audit
 
-Checklist item X06 is closed by delivery E15 for this named source.
 
 The separate **Audit Brazilian air source revisions** workflow runs Mondays at
 09:37 UTC (06:37 America/Sao_Paulo), on demand, and when its retrieval contract or
@@ -125,8 +124,7 @@ changed from 2026-11-13 to 2026-11-20. Source hash/date provenance was reviewed
 and updated through the normal CI path; all Parquet and forecast bytes were
 preserved. [Audit and comparison evidence](evidence/anac_source_review_20261120.json).
 
-This closes X06 for the named ANAC source. Other providers require separately
-named audit contracts; they do not silently reopen this completed requirement.
+Other providers need their own named audit contracts.
 
 ## Separately reviewed road panel history
 

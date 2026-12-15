@@ -55,9 +55,9 @@ Every workspace of the dashboard, captured from the application running on the v
 
 ### Brazilian freight
 
-**Railway:** ANTT history 2006-2025, monthly movements, commodities and the held-out forecast evaluation (shown with the optional Portuguese interface).
+**Railway:** ANTT history 2006-2025, monthly movements, commodities and the held-out forecast evaluation.
 
-![Railway: ANTT history 2006-2025, monthly movements, commodities and the held-out forecast evaluation (shown with the optional Portuguese interface)](docs/images/brasil.png)
+![Railway: ANTT history 2006-2025, monthly movements, commodities and the held-out forecast evaluation](docs/images/rail-history-en.jpg)
 
 **Road history:** monthly ANTT road movements with partial years marked as partial.
 
@@ -101,9 +101,9 @@ Every workspace of the dashboard, captured from the application running on the v
 
 ![Truck route: Valhalla São Paulo-Campinas route for a declared truck profile](docs/images/truck-route-en.jpg)
 
-**Car reference route:** the OSRM route used for comparison (Portuguese interface).
+**Car reference route:** the OSRM route used for comparison.
 
-![Car reference route: the OSRM route used for comparison (Portuguese interface)](docs/images/rota-real.png)
+![Car reference route: the OSRM route used for comparison](docs/images/car-route-en.jpg)
 
 **Trip cost and breaks:** dated per-axle toll estimate and the work and break timeline.
 
@@ -205,7 +205,8 @@ More commands, API examples and the recovery package are in the [project details
 - FAF future years are scenarios, not observations.
 - Running this for a real company would need its own data and sign-off: vehicles and regions,
   employment terms and driver records, an availability target, and realized outcomes to compare
-  against. Those steps are tracked in the [delivery checklist](docs/expansion_execution.md).
+  against.
 
 Data from the US Freight Analysis Framework and Brazilian public sources (ANTT, ANTAQ, ANAC, ANP);
-each source, unit and download is documented in [docs](docs/).
+each source, unit and download is documented in [docs](docs/). Design decisions are in
+[docs/adr](docs/adr/). MIT licensed.

@@ -5,8 +5,9 @@ import hashlib
 import json
 import re
 import urllib.request
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import polars as pl
 
@@ -36,7 +37,7 @@ def download(url, limit=10 * 1024 * 1024):
 def prepare(output, raw, start=2006, end=2025):
     if output.exists():
         raise ValueError("Output already exists; choose another directory")
-    if not 2006 <= start <= end < date.today().year or end - start > 30:
+    if not 2006 <= start <= end < datetime.now(ZoneInfo("America/Sao_Paulo")).date().year or end - start > 30:
         raise ValueError("Use bounded completed calendar years starting in 2006")
     catalog_bytes = download(CATALOG_URL)
     catalog = json.loads(catalog_bytes)["result"]
@@ -75,7 +76,7 @@ def prepare(output, raw, start=2006, end=2025):
     manifest = {
         "dataset_id": f"antt-siade-rail-{start}-{end}",
         "source": CATALOG_URL,
-        "retrieved_at": date.today().isoformat(),
+        "retrieved_at": datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat(),
         "scope": "Reported cargo movements on federally conceded Brazilian railways; not all modes. "
         "TU sums movements and may count cargo again on successive reporting flows. "
         "Administrative reports may be revised; coverage can change between years.",
@@ -96,7 +97,7 @@ def prepare(output, raw, start=2006, end=2025):
     provenance = {
         "catalog_url": CATALOG_URL,
         "catalog_sha256": hashlib.sha256(catalog_bytes).hexdigest(),
-        "retrieved_at": date.today().isoformat(),
+        "retrieved_at": datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat(),
         "license": catalog.get("license_title"),
         "excluded_partial_years": f"{end + 1} onward",
         "resources": records,
