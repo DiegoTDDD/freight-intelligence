@@ -15,4 +15,4 @@ requires pillow<13, so the fix needs Streamlit 1.68.0 (pillow<14).
 - [x] T1 Workflow with a matrix over the two locks, keeping its schedule enabled
 - [x] T2 Lock, Dockerfile and lock test updated; a clean CPython 3.13 install of the new lock
       passes `pip check` and resolves to exactly the locked set
-- [ ] T3 CI builds the dashboard image and checks live sessions on the new lock
+- [x] T3 CI builds the dashboard image and checks live sessions on the new lock
