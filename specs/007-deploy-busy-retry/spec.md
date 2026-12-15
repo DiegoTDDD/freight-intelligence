@@ -1,0 +1,17 @@
+# Spec 007: deploys survive back-to-back pushes
+
+## Problem
+Two pushes a few minutes apart made the second "Deploy tested dashboard" job fail three times on
+2026-12-15 (runs for 9a54ef0, 2ca2a8e and 2aa8392), each while the previous deploy was still
+building. The script collapsed every failure into one message, so the log could not say why.
+
+## Requirement
+- Retry only the answers that mean "busy, nothing accepted": HTTP 409 and 429, six attempts a
+  minute apart. Any other status is final and is reported by code, never with the hook URL.
+- The job timeout covers the retries.
+
+## Tasks
+- [x] T1 `_post` with bounded busy retries; HTTPError reported by status code
+- [x] T2 Tests: retried until accepted, other codes final and secret-free, gives up when busy
+- [x] T3 ADR 0004 updated; deploy job timeout 10 minutes
+- [ ] T4 The next back-to-back push deploys both commits, or the log names the real status code

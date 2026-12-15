@@ -3,11 +3,15 @@
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 SERVICE_ID = "srv-dbqsibuc6qcc738987g0"
+BUSY_STATUSES = {409, 429}  # a deploy is already running, or too many requests
+BUSY_ATTEMPTS = 6
+BUSY_WAIT_SECONDS = 60
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -34,19 +38,38 @@ def trigger_deploy(hook, revision):
         urllib.parse.urlunsplit(url._replace(query=query)), data=b"", method="POST"
     )
     try:
-        with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-            payload = response.read(65537)
+        payload = _post(request)
         if len(payload) > 65536:
             raise RuntimeError("Deployment response exceeds expected limit")
         deployment = json.loads(payload).get("deploy", {}).get("id")
         if not isinstance(deployment, str) or not re.fullmatch(r"dep-[a-z0-9]+", deployment):
             raise RuntimeError("No deployment id returned; inspect Render before retrying")
         return deployment
-    except (OSError, urllib.error.URLError, ValueError, TypeError, AttributeError):
+    except urllib.error.HTTPError as error:
+        # A status code is not secret; the hook URL and the response body are.
+        raise RuntimeError(
+            f"Render refused the deploy (HTTP {error.code}); inspect Render before retrying"
+        ) from None
+    except (OSError, ValueError, TypeError, AttributeError):
         # Never include the secret hook, request URL, or provider response in logs.
         raise RuntimeError(
             "Deployment could not be confirmed; inspect Render before retrying"
         ) from None
+
+
+def _post(request, attempts=BUSY_ATTEMPTS, wait=BUSY_WAIT_SECONDS):
+    """POST the hook. While a previous deploy is still building Render answers 409 or 429 and
+    accepts nothing, so only those answers are retried; any other outcome is final."""
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
+                return response.read(65537)
+        except urllib.error.HTTPError as error:
+            if error.code not in BUSY_STATUSES or attempt == attempts:
+                raise
+            print(f"Render is busy (HTTP {error.code}); retrying in {wait}s", flush=True)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def main():

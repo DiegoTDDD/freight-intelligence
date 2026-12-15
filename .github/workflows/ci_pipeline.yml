@@ -12,7 +12,7 @@ jobs:
     needs: [test, docker, dashboard]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10  # up to six busy retries a minute apart
     concurrency:
       group: loginexus-preview-deployment
       cancel-in-progress: false

@@ -61,3 +61,62 @@ def test_provider_failure_never_exposes_hook_secret(monkeypatch):
     with pytest.raises(RuntimeError) as error:
         deploy.trigger_deploy(HOOK, REVISION)
     assert "private-test-key" not in str(error.value)
+
+
+def http_error(code):
+    return deploy.urllib.error.HTTPError(HOOK, code, "busy", {}, None)
+
+
+class Accepted:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def read(self, limit):
+        return json.dumps({"deploy": {"id": "dep-after1wait"}}).encode()
+
+
+def test_a_busy_service_is_retried_until_it_accepts(monkeypatch):
+    answers = [http_error(409), http_error(429), Accepted()]
+
+    class Opener:
+        def open(self, request, timeout):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+    waits = []
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    monkeypatch.setattr(deploy.time, "sleep", waits.append)
+    assert deploy.trigger_deploy(HOOK, REVISION) == "dep-after1wait"
+    assert waits == [deploy.BUSY_WAIT_SECONDS] * 2
+
+
+@pytest.mark.parametrize("code", [400, 401, 404, 500])
+def test_other_refusals_are_final_and_name_only_the_status(code, monkeypatch):
+    calls = []
+
+    class Opener:
+        def open(self, request, timeout):
+            calls.append(1)
+            raise http_error(code)
+
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    monkeypatch.setattr(deploy.time, "sleep", lambda s: pytest.fail("no retry"))
+    with pytest.raises(RuntimeError, match=f"HTTP {code}") as error:
+        deploy.trigger_deploy(HOOK, REVISION)
+    assert len(calls) == 1 and "private-test-key" not in str(error.value)
+
+
+def test_a_service_that_stays_busy_gives_up(monkeypatch):
+    class Opener:
+        def open(self, request, timeout):
+            raise http_error(409)
+
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    monkeypatch.setattr(deploy.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="HTTP 409"):
+        deploy.trigger_deploy(HOOK, REVISION)

@@ -14,5 +14,8 @@ in the `RENDER_DEPLOY_HOOK_URL` repository secret; the job has read-only permiss
 serialized and pull requests never deploy.
 
 ## Consequences
-A commit pushed while CI is running is not deployed by mistake. If a deploy fails, check the CI log
-and Render's deploy list before retrying, because the provider may have accepted the request.
+A commit pushed while CI is running is not deployed by mistake. When commits land minutes apart,
+Render refuses the hook while the previous deploy is still building; the script retries only those
+"busy" answers (HTTP 409 or 429), up to six times a minute apart, and reports any other status code
+without the hook URL. If a deploy still fails, check the CI log and Render's deploy list before
+retrying, because the provider may have accepted the request.
