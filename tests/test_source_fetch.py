@@ -1,3 +1,4 @@
+import errno
 import http.client
 import json
 import urllib.error
@@ -28,8 +29,8 @@ def flaky(failures, error, result=b"ok"):
 @pytest.mark.parametrize("error", [
     urllib.error.URLError(ConnectionResetError(104, "Connection reset by peer")),
     ConnectionResetError(104, "Connection reset by peer"),
-    urllib.error.URLError(OSError(101, "Network is unreachable")),
-    OSError(113, "No route to host"),
+    urllib.error.URLError(OSError(errno.ENETUNREACH, "Network is unreachable")),
+    OSError(errno.EHOSTUNREACH, "No route to host"),
     TimeoutError("timed out"),
     http.client.RemoteDisconnected("closed"),
     urllib.error.HTTPError(URL, 503, "Service Unavailable", {}, None),
@@ -47,7 +48,7 @@ def test_transient_errors_are_retried_until_success(error):
     ValueError("Unexpected ANP source redirect"),
     urllib.error.HTTPError(URL, 404, "Not Found", {}, None),
     urllib.error.URLError("unknown url type"),
-    urllib.error.URLError(FileNotFoundError(2, "No such file or directory")),
+    urllib.error.URLError(FileNotFoundError(errno.ENOENT, "No such file or directory")),
 ])
 def test_definitive_errors_are_not_retried(error):
     download, calls = flaky(5, error)
