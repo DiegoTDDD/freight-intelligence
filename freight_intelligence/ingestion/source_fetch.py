@@ -1,11 +1,12 @@
 """Retry official-source downloads through transient network failures.
 
 The gov.br servers that publish ANP and ANTT files sometimes reset connections from hosted CI
-runners. A reset, a timeout or an HTTP 429/5xx says nothing about the data, so those are
+runners, and the runner's own network sometimes drops out. A reset, an unreachable network, a timeout or an HTTP 429/5xx says nothing about the data, so those are
 retried with a growing pause. Anything else (an unexpected redirect, an invalid file, a
 checksum or validation error) is raised at once, exactly as before.
 """
 
+import errno
 import http.client
 import socket
 import time
@@ -13,6 +14,8 @@ import urllib.error
 
 TRANSIENT_HTTP_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
 DELAYS_SECONDS = (5, 15, 45)
+# The runner's network briefly dropping out ("Network is unreachable") is as temporary as a reset.
+TRANSIENT_ERRNOS = frozenset({errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN, errno.ECONNABORTED})
 
 
 class SourceUnavailable(Exception):
@@ -30,7 +33,9 @@ def is_transient(error):
         return error.code in TRANSIENT_HTTP_STATUS
     if isinstance(error, urllib.error.URLError):
         reason = error.reason
-        return isinstance(reason, (ConnectionError, TimeoutError, socket.timeout, socket.gaierror))
+        return is_transient(reason) or isinstance(reason, socket.gaierror)
+    if isinstance(error, OSError) and error.errno in TRANSIENT_ERRNOS:
+        return True
     return isinstance(error, (ConnectionError, TimeoutError, socket.timeout,
                               http.client.RemoteDisconnected, http.client.IncompleteRead))
 
