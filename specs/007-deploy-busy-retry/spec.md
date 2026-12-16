@@ -15,3 +15,5 @@ building. The script collapsed every failure into one message, so the log could 
 - [x] T2 Tests: retried until accepted, other codes final and secret-free, gives up when busy
 - [x] T3 ADR 0004 updated; deploy job timeout 10 minutes
 - [ ] T4 The next back-to-back push deploys both commits, or the log names the real status code
+- [x] T5 A forced back-to-back deploy (15 Dec) failed with a message that named nothing: every
+      unreadable answer and network failure now logs its HTTP status, body size or error class
