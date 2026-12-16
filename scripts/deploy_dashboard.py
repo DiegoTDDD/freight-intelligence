@@ -38,23 +38,40 @@ def trigger_deploy(hook, revision):
         urllib.parse.urlunsplit(url._replace(query=query)), data=b"", method="POST"
     )
     try:
-        payload = _post(request)
-        if len(payload) > 65536:
-            raise RuntimeError("Deployment response exceeds expected limit")
-        deployment = json.loads(payload).get("deploy", {}).get("id")
-        if not isinstance(deployment, str) or not re.fullmatch(r"dep-[a-z0-9]+", deployment):
-            raise RuntimeError("No deployment id returned; inspect Render before retrying")
-        return deployment
+        status, payload = _post(request)
     except urllib.error.HTTPError as error:
         # A status code is not secret; the hook URL and the response body are.
         raise RuntimeError(
             f"Render refused the deploy (HTTP {error.code}); inspect Render before retrying"
         ) from None
-    except (OSError, ValueError, TypeError, AttributeError):
-        # Never include the secret hook, request URL, or provider response in logs.
+    except OSError as error:
         raise RuntimeError(
-            "Deployment could not be confirmed; inspect Render before retrying"
+            f"Could not reach Render ({describe(error)}); inspect Render before retrying"
         ) from None
+    # Every message below names the status and the size, never the hook URL or the body.
+    if len(payload) > 65536:
+        raise RuntimeError(f"Render answered HTTP {status} with more than 64 KiB; inspect Render")
+    try:
+        deployment = json.loads(payload).get("deploy", {}).get("id")
+    except (ValueError, AttributeError):
+        raise RuntimeError(
+            f"Render answered HTTP {status} without a readable deployment "
+            f"({len(payload)} bytes); inspect Render before retrying"
+        ) from None
+    if not isinstance(deployment, str) or not re.fullmatch(r"dep-[a-z0-9]+", deployment):
+        raise RuntimeError(
+            f"Render answered HTTP {status} with no deployment id; inspect Render before retrying"
+        )
+    return deployment
+
+
+def describe(error):
+    """The kind of a network failure (class and errno), never its text, which can hold the URL."""
+    reason = getattr(error, "reason", None)
+    inner = reason if isinstance(reason, BaseException) else error
+    errno = getattr(inner, "errno", None)
+    kind = type(inner).__name__
+    return f"{kind}, errno {errno}" if errno is not None else kind
 
 
 def _post(request, attempts=BUSY_ATTEMPTS, wait=BUSY_WAIT_SECONDS):
@@ -63,7 +80,7 @@ def _post(request, attempts=BUSY_ATTEMPTS, wait=BUSY_WAIT_SECONDS):
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.build_opener(NoRedirect()).open(request, timeout=30) as response:
-                return response.read(65537)
+                return getattr(response, "status", None), response.read(65537)
         except urllib.error.HTTPError as error:
             if error.code not in BUSY_STATUSES or attempt == attempts:
                 raise

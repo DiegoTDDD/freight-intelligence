@@ -120,3 +120,54 @@ def test_a_service_that_stays_busy_gives_up(monkeypatch):
     monkeypatch.setattr(deploy.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="HTTP 409"):
         deploy.trigger_deploy(HOOK, REVISION)
+
+
+class Body:
+    """A 2xx answer whose body is not a deployment."""
+
+    status = 202
+
+    def __init__(self, data):
+        self.data = data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def read(self, limit):
+        return self.data
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b"", "HTTP 202 without a readable deployment (0 bytes)"),
+        (b"<html>private-test-key</html>", "HTTP 202 without a readable deployment (29 bytes)"),
+        (b"[]", "HTTP 202 without a readable deployment (2 bytes)"),
+        (json.dumps({"deploy": {}}).encode(), "HTTP 202 with no deployment id"),
+    ],
+)
+def test_an_unreadable_answer_names_status_and_size_only(data, expected, monkeypatch):
+    class Opener:
+        def open(self, request, timeout):
+            return Body(data)
+
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    with pytest.raises(RuntimeError) as error:
+        deploy.trigger_deploy(HOOK, REVISION)
+    assert expected in str(error.value)
+    assert "private-test-key" not in str(error.value)
+
+
+def test_a_network_failure_names_its_kind_not_its_text(monkeypatch):
+    class Opener:
+        def open(self, request, timeout):
+            raise deploy.urllib.error.URLError(ConnectionResetError(104, request.full_url))
+
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    with pytest.raises(RuntimeError) as error:
+        deploy.trigger_deploy(HOOK, REVISION)
+    assert "ConnectionResetError, errno 104" in str(error.value)
+    assert "private-test-key" not in str(error.value)
