@@ -29,7 +29,7 @@ static results page are on GitHub and do not depend on the servers.
 | Road origin-destination | **775 state pairs** for 2025 that reconcile exactly, by origin and by destination, to **1,368,627,704 tonnes** |
 | Cabotage | **510 port-to-port links** covering all 98 origins and 71 destinations in the 2025 source table |
 | Hosting memory | A real out-of-memory crash on the 512 MiB host was traced and fixed; six concurrent sessions now peak at **249.5 MiB** |
-| Quality | **708 tests** on Windows and Linux, container checks for the dashboard and the API, and deploys only of the exact commit that passed |
+| Quality | **727 tests** on Windows and Linux, container checks for the dashboard and the API, and deploys only of the exact commit that passed |
 
 ## What is inside
 
