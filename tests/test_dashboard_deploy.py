@@ -125,7 +125,7 @@ def test_a_service_that_stays_busy_gives_up(monkeypatch):
 class Body:
     """A 2xx answer whose body is not a deployment."""
 
-    status = 202
+    status = 200
 
     def __init__(self, data):
         self.data = data
@@ -143,10 +143,10 @@ class Body:
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        (b"", "HTTP 202 without a readable deployment (0 bytes)"),
-        (b"<html>private-test-key</html>", "HTTP 202 without a readable deployment (29 bytes)"),
-        (b"[]", "HTTP 202 without a readable deployment (2 bytes)"),
-        (json.dumps({"deploy": {}}).encode(), "HTTP 202 with no deployment id"),
+        (b"", "HTTP 200 without a readable deployment (0 bytes)"),
+        (b"<html>private-test-key</html>", "HTTP 200 without a readable deployment (29 bytes)"),
+        (b"[]", "HTTP 200 without a readable deployment (2 bytes)"),
+        (json.dumps({"deploy": {}}).encode(), "HTTP 200 with no deployment id"),
     ],
 )
 def test_an_unreadable_answer_names_status_and_size_only(data, expected, monkeypatch):
@@ -171,3 +171,19 @@ def test_a_network_failure_names_its_kind_not_its_text(monkeypatch):
         deploy.trigger_deploy(HOOK, REVISION)
     assert "ConnectionResetError, errno 104" in str(error.value)
     assert "private-test-key" not in str(error.value)
+
+
+def test_a_deploy_queued_behind_a_running_one_is_accepted(monkeypatch, capsys):
+    class Queued(Body):
+        status = 202
+
+    class Opener:
+        def open(self, request, timeout):
+            return Queued(b"11 bytes ok")
+
+    monkeypatch.setattr(deploy.urllib.request, "build_opener", lambda *a: Opener())
+    assert deploy.trigger_deploy(HOOK, REVISION) is None
+    monkeypatch.setenv("RENDER_DEPLOY_HOOK_URL", HOOK)
+    monkeypatch.setenv("GITHUB_SHA", REVISION)
+    deploy.main()
+    assert "queued tested commit" in capsys.readouterr().out

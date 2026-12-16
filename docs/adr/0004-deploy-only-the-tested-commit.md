@@ -15,7 +15,9 @@ serialized and pull requests never deploy.
 
 ## Consequences
 A commit pushed while CI is running is not deployed by mistake. When commits land minutes apart,
-Render refuses the hook while the previous deploy is still building; the script retries only those
-"busy" answers (HTTP 409 or 429), up to six times a minute apart, and reports any other status code
-without the hook URL. If a deploy still fails, check the CI log and Render's deploy list before
+the service's "wait" overlap policy makes Render answer HTTP 202 with no deploy id: the deploy is
+queued behind the one in progress, and the script reports it as queued (a forced back-to-back test
+on 16 Dec showed this; it had been misread as a failure). Busy answers (HTTP 409 or 429) are
+retried up to six times a minute apart; any other answer is reported by status code and body size,
+and a network failure by its error class, never with the hook URL or the body. If a deploy still fails, check the CI log and Render's deploy list before
 retrying, because the provider may have accepted the request.

@@ -48,6 +48,10 @@ def trigger_deploy(hook, revision):
         raise RuntimeError(
             f"Could not reach Render ({describe(error)}); inspect Render before retrying"
         ) from None
+    if status == 202:
+        # Render's "wait" overlap policy: a deploy is already running, this one is queued behind
+        # it and starts when it finishes. The answer carries no deploy id (render.com/docs/deploy-hooks).
+        return None
     # Every message below names the status and the size, never the hook URL or the body.
     if len(payload) > 65536:
         raise RuntimeError(f"Render answered HTTP {status} with more than 64 KiB; inspect Render")
@@ -96,7 +100,11 @@ def main():
         )
     except (ValueError, RuntimeError) as error:
         raise SystemExit(str(error)) from None
-    print(f"Render accepted deployment {deployment} for tested commit {os.environ['GITHUB_SHA']}")
+    revision = os.environ["GITHUB_SHA"]
+    if deployment is None:
+        print(f"Render queued tested commit {revision} behind the deploy in progress (HTTP 202)")
+    else:
+        print(f"Render accepted deployment {deployment} for tested commit {revision}")
 
 
 if __name__ == "__main__":
