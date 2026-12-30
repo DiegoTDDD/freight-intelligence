@@ -1,7 +1,7 @@
 name: Security audit
 
 # Audits the two locked runtimes (the hosted API and the hosted dashboard) with pip-audit.
-# Fails on any known vulnerability, so a fix is a reviewed lock update.
+# Fails on any known vulnerability except the documented ignore below; a fix is a reviewed lock update.
 on:
   push:
     paths:
@@ -28,8 +28,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pip-audit
+      # CVE-2026-137940 (pillow, ImageMath crash): no fixed release yet and the code does not
+      # use ImageMath. Remove the ignore once a fixed pillow is published (specs/008).
       - name: Audit ${{ matrix.lock }}
-        run: pip-audit -r requirements/${{ matrix.lock }} --disable-pip --no-deps --progress-spinner off
+        run: pip-audit -r requirements/${{ matrix.lock }} --disable-pip --no-deps --progress-spinner off --ignore-vuln CVE-2026-137940
 
   keep-enabled:
     needs: audit
